@@ -622,10 +622,43 @@ button.sb-pill:hover{background:rgba(255,255,255,.12)}
 .rs-settle{margin-top:10px}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* ---------- loader: the five apps gather in the middle, then burst out into the page ---------- */
+.ld{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);transition:background-color .9s ease .25s,visibility 0s linear 1.2s}
+.ld-in{display:flex;flex-direction:column;align-items:center;gap:22px}
+.ld-stack{position:relative;width:260px;height:84px}
+.ld-stack i{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:18px;background:#14161c;border:1px solid rgba(255,255,255,.08);color:var(--c);display:grid;place-items:center;box-shadow:0 18px 40px -18px rgba(0,0,0,.9),inset 0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent);
+  transform:translate(calc(var(--x)*1px),0) rotate(var(--r)) scale(.4);opacity:0;animation:ldPop .7s cubic-bezier(.34,1.56,.64,1) forwards;animation-delay:calc(var(--k)*300ms + 150ms);transition:transform 1s cubic-bezier(.7,0,.25,1),opacity .8s ease}
+.ld-stack i::after{content:"";position:absolute;inset:-1px;border-radius:inherit;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 35%,transparent),transparent);opacity:.0;z-index:-1;animation:ldGlow 1.4s ease forwards;animation-delay:calc(var(--k)*300ms + 150ms)}
+.ld-stack svg{width:26px;height:26px}
+@keyframes ldPop{to{transform:translate(calc(var(--x)*1px),0) rotate(var(--r)) scale(1);opacity:1}}
+@keyframes ldGlow{30%{opacity:1;transform:scale(1.6)}to{opacity:0;transform:scale(1.9)}}
+.ld-name{font-size:15px;font-weight:500;letter-spacing:.01em;opacity:0;animation:ldUp .8s ease .2s forwards;transition:opacity .5s,transform .7s cubic-bezier(.7,0,.25,1)}
+.ld-app{position:relative;height:18px;width:220px;font-size:13px;color:var(--mut);transition:opacity .4s}
+.ld-app span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;opacity:0;animation:ldSwap .3s ease forwards;animation-delay:calc(var(--k)*300ms + 150ms)}
+.ld-app span:not(:last-child){animation:ldSwap .3s ease forwards,ldOff .25s ease forwards;animation-delay:calc(var(--k)*300ms + 150ms),calc(var(--k)*300ms + 430ms)}
+.ld-app span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+@keyframes ldSwap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes ldOff{to{opacity:0;transform:translateY(-6px)}}
+@keyframes ldUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ld-bar{width:140px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;transition:opacity .4s}
+.ld-bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:2px;transition:width .5s ease}
+/* exit */
+.ld.out{background-color:transparent;visibility:hidden;pointer-events:none}
+.ld.out .ld-stack{visibility:hidden}
+.ld-ghost{position:fixed;z-index:201;left:0;top:0;width:62px;height:62px;border-radius:18px;background:#14161c;border:1px solid rgba(255,255,255,.08);color:var(--c);display:grid;place-items:center;pointer-events:none;box-shadow:0 30px 60px -25px rgba(0,0,0,.9),inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent);will-change:transform,width,height}
+.ld-ghost svg{width:26px;height:26px}
+.ld.out .ld-name{opacity:0;transform:translateY(-14px)}
+.ld.out .ld-app,.ld.out .ld-bar{opacity:0}
+/* hold the hero until the loader leaves */
+.js.loading .fp .copy>*{opacity:0!important;transform:translateY(26px)!important}
+html.loading{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.ld *{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.ld{transition-duration:.3s}}
+
 </style>
 </head>
 <body id="top">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js","loading")</script>
+<div class="ld" id="loader" role="status" aria-live="polite" aria-label="Loading Rahul Ghosh's portfolio"><div class="ld-in"><div class="ld-stack"><i data-app="billSoft" style="--c:#6F8BFF;--x:-96;--r:-8deg;--k:0;--dx:-42vw;--dy:-30vh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></i><i data-app="recvSoft" style="--c:#2BC48A;--x:-48;--r:5deg;--k:1;--dx:38vw;--dy:-34vh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6v12M7 6v12M10.5 6v12M14 6v12M16.5 6v12M20 6v12"/></svg></i><i data-app="chat" style="--c:#7C79FF;--x:0;--r:-3deg;--k:2;--dx:-40vw;--dy:28vh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></i><i data-app="player" style="--c:#FF7466;--x:48;--r:6deg;--k:3;--dx:40vw;--dy:30vh"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></i><i data-app="shop" style="--c:#E5B56E;--x:96;--r:-6deg;--k:4;--dx:4vw;--dy:44vh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></i></div><div class="ld-name">Rahul Ghosh</div><div class="ld-app"><span style="--c:#6F8BFF;--k:0">Billing</span><span style="--c:#2BC48A;--k:1">Receiving</span><span style="--c:#7C79FF;--k:2">Chat Karo</span><span style="--c:#FF7466;--k:3">Video Player</span><span style="--c:#E5B56E;--k:4">E-Card</span></div><div class="ld-bar"><i></i></div></div></div>
 <header class="nav"><b>Rahul Ghosh</b><nav><a href="#work">Work</a><a href="#about">About</a><a href="/rahul-ghosh-resume.pdf" download>Resume</a><a href="mailto:rahulghosh.dev@gmail.com">Email me</a></nav></header>
 
 <section class="fp hero" id="hero" style="--c:#8E8CFF" data-frags="HERO">
@@ -1285,13 +1318,14 @@ let px=0,py=0,tx=0,ty=0;
 addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5;},{passive:true});
 // entrance: fragments spread out from the middle. Add ?enter=edges to the URL to compare with the old slide-in from the sides.
 const FROM_CENTER=!/[?&]enter=edges/.test(location.search);
+let LOADING=document.documentElement.classList.contains('loading');
 function frameF(vh){
   const mob=innerWidth<=900;
   items.forEach(o=>{
     const r=o.sec.getBoundingClientRect(); if(r.bottom<-50||r.top>vh+50) return;
     const d=(r.top+r.height/2-vh/2)/vh;
     // centre spread plays out over more scroll (starts earlier, settles later) and glides with a softer follow
-    const vis=RM?1:FROM_CENTER?1-cl((Math.abs(d)-.06)/.9):1-cl((Math.abs(d)-.12)/.6);
+    const vis=LOADING?0:RM?1:FROM_CENTER?1-cl((Math.abs(d)-.06)/.9):1-cl((Math.abs(d)-.12)/.6);
     o.frs.forEach(f=>{
       f.v=lerp(f.v,vis,FROM_CENTER?.04:.08);
       const sp=RM?0:1, depth=f.z, inv=1-(FROM_CENTER?easeS(f.v):ease(f.v));
@@ -1306,7 +1340,9 @@ function frameF(vh){
       const x=(-px*80*depth + ox)*sp, y=(-py*60*depth + d*240*depth + oy)*sp;
       const sc=(mob?.55:1)*(0.85+depth*.18)*(1-inv*shrink);
       f.f.style.left=fx+'%'; f.f.style.top=fy+'%';
-      f.f.style.opacity=RM?1:cl(f.v*1.3).toFixed(3);
+      let op=RM?1:cl(f.v*1.3);
+      if(f.hold) op=0; else if(f.fadeT){ const k=cl((performance.now()-f.fadeT)/380); op*=k; if(k>=1) f.fadeT=0; }
+      f.f.style.opacity=op.toFixed(3);
       f.f.style.transform=`translate(-50%,-50%) translate3d(${x}px,${y}px,0) rotate(${f.r*(1+d*.6)}deg) scale(${sc})`;
     });
   });
@@ -1335,6 +1371,47 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+/* loader: wait for the font and page (at least ~2s so the apps can gather, at most ~5s), then burst out */
+(()=>{
+  const ld=$('#loader'); if(!ld){ LOADING=false; return; }
+  lenis&&lenis.stop();
+  const bar=$('.ld-bar i',ld), t0=performance.now(), MIN=RM?300:2000, MAX=5000;
+  const tickBar=()=>{ if(!ld.classList.contains('out')){ bar.style.width=Math.min(90,(performance.now()-t0)/MIN*90)+'%'; requestAnimationFrame(tickBar); } }; tickBar();
+  const loaded=new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r,{once:true}));
+  const fonts=document.fonts?document.fonts.ready:Promise.resolve();
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  let done=false;
+  const frameP=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const finish=async()=>{ if(done) return; done=true; bar.style.width='100%';
+    await wait(RM?0:350); scrollTo(0,0);
+    const hero=items.find(o=>o.sec.dataset.frags==='HERO'), tiles=[...ld.querySelectorAll('.ld-stack i')];
+    // each tile's target: the first hero fragment of its app, settled in place but invisible for now
+    const pairs=tiles.map(t=>{ const f=hero&&hero.frs.find(x=>x.f.dataset.open===t.dataset.app&&x.f.offsetWidth); if(f){ f.v=1; f.hold=true; } return {t,f}; });
+    LOADING=false; await frameP();
+    const T=RM?1:1150, out=[];
+    pairs.forEach(({t,f},k)=>{
+      const a=t.getBoundingClientRect(), cs=getComputedStyle(t), m0=new DOMMatrix(cs.transform), r0=Math.atan2(m0.b,m0.a)*180/Math.PI;
+      const g=document.createElement('div'); g.className='ld-ghost'; g.style.setProperty('--c',cs.getPropertyValue('--c')); g.innerHTML=t.innerHTML; document.body.appendChild(g);
+      const cx=a.left+a.width/2, cy=a.top+a.height/2;
+      const from={transform:`translate(${cx-31}px,${cy-31}px) rotate(${r0}deg)`,width:'62px',height:'62px',borderRadius:'18px',opacity:1};
+      let to;
+      if(f){ const b=f.f.getBoundingClientRect(), m=new DOMMatrix(getComputedStyle(f.f).transform), sc=Math.hypot(m.a,m.b), ang=Math.atan2(m.b,m.a)*180/Math.PI;
+        const w=f.f.offsetWidth*sc, hh=f.f.offsetHeight*sc, tx=b.left+b.width/2, ty=b.top+b.height/2;
+        to={transform:`translate(${tx-w/2}px,${ty-hh/2}px) rotate(${ang}deg)`,width:w+'px',height:hh+'px',borderRadius:14*sc+'px',opacity:1};
+      } else to={transform:`translate(${cx-31}px,${cy-31}px) rotate(${r0}deg) scale(.2)`,width:'62px',height:'62px',borderRadius:'18px',opacity:0};
+      const delay=k*60;
+      g.animate([from,to],{duration:T,delay,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});
+      g.firstElementChild&&g.firstElementChild.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.6)'}],{duration:T*.45,delay,easing:'ease-in',fill:'forwards'});
+      // the real fragment takes over as the tile lands
+      setTimeout(()=>{ if(f){ f.hold=false; f.fadeT=performance.now(); } g.animate([{opacity:1},{opacity:0}],{duration:380,fill:'forwards'}); },delay+T*.82);
+      out.push(g);
+    });
+    ld.classList.add('out');
+    setTimeout(()=>{ document.documentElement.classList.remove('loading'); lenis&&lenis.start(); },RM?0:500);
+    setTimeout(()=>{ ld.remove(); out.forEach(g=>g.remove()); },T+900);
+  };
+  Promise.all([loaded,fonts,wait(MIN)]).then(finish); wait(MAX).then(finish);
+})();
 </script>
 </body>
 </html>
