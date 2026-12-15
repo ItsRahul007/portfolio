@@ -665,7 +665,7 @@ button.sb-pill:hover{background:rgba(255,255,255,.12)}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const h=html=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild;};
-const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, easeS=t=>-(Math.cos(Math.PI*t)-1)/2;
 const ic={send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>'};
 
 /* ---------- apps ---------- */
@@ -1283,20 +1283,28 @@ function buildF(root){
 }
 let px=0,py=0,tx=0,ty=0;
 addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5;},{passive:true});
+// entrance: fragments spread out from the middle. Add ?enter=edges to the URL to compare with the old slide-in from the sides.
+const FROM_CENTER=!/[?&]enter=edges/.test(location.search);
 function frameF(vh){
   const mob=innerWidth<=900;
   items.forEach(o=>{
     const r=o.sec.getBoundingClientRect(); if(r.bottom<-50||r.top>vh+50) return;
     const d=(r.top+r.height/2-vh/2)/vh;
-    const vis=RM?1:1-cl((Math.abs(d)-.12)/.6);
+    // centre spread plays out over more scroll (starts earlier, settles later) and glides with a softer follow
+    const vis=RM?1:FROM_CENTER?1-cl((Math.abs(d)-.06)/.9):1-cl((Math.abs(d)-.12)/.6);
     o.frs.forEach(f=>{
-      f.v=lerp(f.v,vis,.08);
-      const sp=RM?0:1, depth=f.z, inv=1-ease(f.v);
+      f.v=lerp(f.v,vis,FROM_CENTER?.04:.08);
+      const sp=RM?0:1, depth=f.z, inv=1-(FROM_CENTER?easeS(f.v):ease(f.v));
       let fx=f.x, fy=f.y;
       if(mob){ fx=cl(fx,24,76); fy=fy<50?15:88; }
-      const out=Math.min(innerWidth,1400)*.22*inv;
-      const x=(-px*80*depth + (fx-50)/50*out)*sp, y=(-py*60*depth + d*240*depth + (fy-50)/50*out*.6)*sp;
-      const sc=(mob?.55:1)*(0.85+depth*.18)*(1-inv*.25);
+      let ox, oy, shrink;
+      if(FROM_CENTER){ // hidden = gathered behind the headline; as the section arrives they spread out to their places
+        ox=(50-fx)/100*r.width*inv; oy=(50-fy)/100*r.height*inv; shrink=.55;
+      } else { // hidden = pushed out past the edges; they slide in from the sides
+        const out=Math.min(innerWidth,1400)*.22*inv; ox=(fx-50)/50*out; oy=(fy-50)/50*out*.6; shrink=.25;
+      }
+      const x=(-px*80*depth + ox)*sp, y=(-py*60*depth + d*240*depth + oy)*sp;
+      const sc=(mob?.55:1)*(0.85+depth*.18)*(1-inv*shrink);
       f.f.style.left=fx+'%'; f.f.style.top=fy+'%';
       f.f.style.opacity=RM?1:cl(f.v*1.3).toFixed(3);
       f.f.style.transform=`translate(-50%,-50%) translate3d(${x}px,${y}px,0) rotate(${f.r*(1+d*.6)}deg) scale(${sc})`;
