@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EEF0F7;--ink:#14151C;--mut:#5C5F70;--c:#4F5BFF;--pad:clamp(20px,5vw,72px)}
+:root{--bg:#DDE1F2;--ink:#14151C;--mut:#5C5F70;--c:#4F5BFF;--pad:clamp(20px,5vw,72px)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);overflow-x:clip}
 html.lenis,html.lenis body{height:auto}
@@ -19,7 +19,7 @@ a{color:inherit;text-decoration:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 
 /* glass pill nav, same material language as the icon */
-.nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 18px;border-radius:99px;
+.nav{position:fixed;top:18px;left:0;right:0;margin-inline:auto;width:max-content;max-width:calc(100% - 24px);z-index:20;transform-origin:50% 0;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 18px;border-radius:99px;
   background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.42));backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.05),0 10px 30px -12px rgba(20,21,28,.25),0 0 0 1px rgba(20,21,28,.06);font-size:14px;font-weight:500;white-space:nowrap}
 .nav b{font-family:'Bricolage Grotesque';font-weight:800;font-size:17px;margin-right:10px;letter-spacing:-.01em}
@@ -100,9 +100,10 @@ main{pointer-events:none}
 .btn::after,.ask button::after,.nav a.cta::after{content:"";position:absolute;left:18%;right:18%;top:3px;height:32%;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
 /* nav bead: a glass drop that slides between links */
 .nav{isolation:isolate}
+.nav a.cta{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .3s ease}
 .nav .bead{position:absolute;top:6px;height:calc(100% - 12px);left:0;width:0;border-radius:99px;z-index:-1;opacity:0;transform-origin:50% 60%;
   background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 18px -8px var(--c);
-  transition:left .55s cubic-bezier(.34,1.56,.64,1),width .55s cubic-bezier(.34,1.56,.64,1),opacity .25s,background-color .6s}
+  transition:left .55s cubic-bezier(.34,1.56,.64,1),width .55s cubic-bezier(.34,1.56,.64,1),opacity .25s,background-color .3s}
 .nav .bead::after{content:"";position:absolute;left:18%;right:18%;top:3px;height:32%;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))}
 .nav .bead.jig{animation:beadJelly .6s cubic-bezier(.3,1.4,.5,1)}
 @keyframes beadJelly{0%{transform:scale(1.22,.8)}35%{transform:scale(.9,1.1)}60%{transform:scale(1.05,.96)}82%{transform:scale(.99,1.01)}100%{transform:none}}
@@ -160,7 +161,7 @@ main{pointer-events:none}
 
 
 /* ---------- loader: a jelly icon bouncing through the apps ---------- */
-.jload{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#EEF0F7;transition:background-color .5s ease,opacity .55s ease}
+.jload{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#DDE1F2;transition:background-color .5s ease,opacity .55s ease}
 .jload.out{opacity:0;pointer-events:none}
 .jload .stage{position:relative;width:140px;height:210px}
 .jload .ico{--c:#4F5BFF;position:absolute;left:50%;bottom:34px;width:92px;height:92px;margin-left:-46px;border-radius:28px;padding:17px;
@@ -233,7 +234,7 @@ h1,h2,h1 *,h2 *{pointer-events:none}
   var RMq = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('loading');
   // one colour per app, same as the sections: billing, receiving, chat, player, shop
-  var APPS = [['#5B7BFF','#E4EAFF'],['#21B57E','#DDF4EA'],['#7166FF','#E9E7FF'],['#FF6A5A','#FFE6E0'],['#E0A043','#F7EBD9']];
+  var APPS = [['#5B7BFF','#CBD6FF'],['#21B57E','#BCEAD4'],['#7166FF','#D5D0FF'],['#FF6A5A','#FFCFC3'],['#E0A043','#F3D7AC']];
   var k = 0, shown = 0, target = 12, t0 = performance.now(), leaving = false;
   function paint(i){ ico.style.setProperty('--c', APPS[i][0]); L.style.backgroundColor = APPS[i][1]; }
   ico.addEventListener('animationiteration', function(){ if(leaving) return; k = (k+1) % APPS.length; paint(k); if(ready() && shown > 98) finish(); });
@@ -254,7 +255,7 @@ h1,h2,h1 *,h2 *{pointer-events:none}
   function finish(force){
     if(leaving) return; leaving = true;
     // back to the hero's colours, then grow into the real 3D icon behind the headline
-    ico.style.setProperty('--c', '#4F5BFF'); L.style.backgroundColor = '#EEF0F7'; pctEl.style.opacity = 0;
+    ico.style.setProperty('--c', '#4F5BFF'); L.style.backgroundColor = '#DDE1F2'; pctEl.style.opacity = 0;
     var rect = !force && window.__jelly && window.__jelly.iconRect && window.__jelly.iconRect();
     var done = function(){ L.classList.add('out'); document.documentElement.classList.remove('loading'); window.__jelly && window.__jelly.heroDrop && window.__jelly.heroDrop();
       setTimeout(function(){ L.remove(); }, 650); };
@@ -275,7 +276,7 @@ h1,h2,h1 *,h2 *{pointer-events:none}
   }
 })();
 </script>
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');if('scrollRestoration' in history) history.scrollRestoration='manual';if(!location.hash) window.scrollTo(0,0);</script>
 <canvas id="gl" aria-hidden="true"></canvas>
 <nav class="nav"><span class="bead"></span><b>Rahul Ghosh</b><a class="l" data-sec="1" href="#billing">Work</a><a class="l" data-sec="6" href="#team">How I work</a><a class="l" data-sec="7" href="#contact">Contact</a><a class="cta" href="mailto:rahulghosh.dev@gmail.com">Email me</a></nav>
 <div class="knobs"><button id="still" aria-pressed="false" aria-label="Hold still" title="Hold still"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button></div>
@@ -391,8 +392,8 @@ const decay = (dt, f=9, d=3.2) => dt<0||dt>2 ? 0 : Math.sin(dt*f*Math.PI)*Math.e
 
 /* per-form palette: page background + glass colour */
 const PAL = [
-  {bg:'#EEF0F7', c:'#4F5BFF'}, {bg:'#E4EAFF', c:'#5B7BFF'}, {bg:'#DDF4EA', c:'#21B57E'}, {bg:'#E9E7FF', c:'#7166FF'},
-  {bg:'#FFE6E0', c:'#FF6A5A'}, {bg:'#F7EBD9', c:'#E0A043'}, {bg:'#ECECF1', c:'#4F5BFF'}, {bg:'#EEF0F7', c:'#4F5BFF'},
+  {bg:'#DDE1F2', c:'#4F5BFF'}, {bg:'#CBD6FF', c:'#5B7BFF'}, {bg:'#BCEAD4', c:'#21B57E'}, {bg:'#D5D0FF', c:'#7166FF'},
+  {bg:'#FFCFC3', c:'#FF6A5A'}, {bg:'#F3D7AC', c:'#E0A043'}, {bg:'#D9DAE6', c:'#4F5BFF'}, {bg:'#DDE1F2', c:'#4F5BFF'},
 ];
 
 /* ---------- renderer ---------- */
@@ -401,6 +402,41 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreferenc
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(PAL[0].bg);
+/* the page colour is a full-screen layer in the scene, so a new section's colour can spread
+   out from the jelly as a wobbly circle (and the glass refracts it while it does) */
+const bgA = new THREE.Color(PAL[0].bg), bgB = new THREE.Color(PAL[0].bg);
+const bgU = { cA:{value:bgA}, cB:{value:bgB}, ctr:{value:new THREE.Vector2()}, rad:{value:0}, asp:{value:1}, t:{value:0}, wob:{value:0},
+  sf:{value:new THREE.Vector3(2,3,5)}, sp:{value:new THREE.Vector3()} };
+/* each section's blob: three lobes counts (whole numbers so the outline closes) and where they sit */
+const BLOB = [[[2,3,5],[0,1.7,4.1]], [[3,5,2],[.6,2.9,5.2]], [[2,4,7],[3.3,.4,1.9]], [[4,3,6],[1.2,5.6,.8]],
+              [[3,2,7],[4.7,2.2,3.6]], [[5,2,4],[2.5,.9,5.9]], [[2,5,3],[5.1,3.8,.2]], [[3,4,6],[1.9,4.4,2.7]]];
+const bgLayer = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms: bgU, depthTest:false, depthWrite:false, toneMapped:false,
+  vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, .9999, 1.); }',
+  fragmentShader: `uniform vec3 cA, cB, sf, sp; uniform vec2 ctr; uniform float rad, asp, t, wob; varying vec2 vP;
+    void main(){
+      vec2 d = (vP - ctr) * vec2(asp, 1.) * .5;               // in viewport heights
+      float a = atan(d.y, d.x), L = length(d);
+      float n = .5*sin(a*sf.x + sp.x + t*1.9) + .3*sin(a*sf.y + sp.y - t*2.6) + .2*sin(a*sf.z + sp.z + t*1.3);
+      float r = rad * (1. + wob * n);
+      float inside = 1. - smoothstep(r - .004, r, L);
+      float rim = smoothstep(r - .05, r - .004, L) * inside * min(1., wob * 14.);  // a soft glossy lip on the edge
+      vec3 col = mix(cA, cB, inside);
+      col = mix(col, vec3(1.), rim * .32);
+      gl_FragColor = vec4(col, 1.);
+      #include <colorspace_fragment>
+    }` }));
+bgLayer.frustumCulled = false; bgLayer.renderOrder = -1000; scene.add(bgLayer);
+let bgAt = 0, sp0 = -1, navAt = 0;
+const navEl = $('.nav'); navEl.style.setProperty('--c', PAL[0].c);
+function blobCovers(x, y){   // screen px
+  if(sp0 < 0) return true;
+  const u = bgU, X = x/innerWidth*2 - 1, Y = 1 - y/innerHeight*2;
+  const dx = (X - u.ctr.value.x)*u.asp.value*.5, dy = (Y - u.ctr.value.y)*.5, a = Math.atan2(dy, dx), t = u.t.value, f = u.sf.value, p = u.sp.value;
+  const n = .5*Math.sin(a*f.x + p.x + t*1.9) + .3*Math.sin(a*f.y + p.y - t*2.6) + .2*Math.sin(a*f.z + p.z + t*1.3);
+  return Math.hypot(dx, dy) < u.rad.value*(1 + u.wob.value*n);
+}
+const SPREAD = 1150;
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 100); camera.position.set(0, 0, 10);
@@ -580,6 +616,8 @@ addEventListener('resize', size); size();
 /* ---------- smooth scroll ---------- */
 let lenis = null;
 if(window.Lenis && !RM){ lenis = new Lenis({lerp:.085}); }
+if(!location.hash){ scrollTo(0,0); if(lenis) lenis.scrollTo(0,{immediate:true}); }
+addEventListener('pageshow', e=>{ if(e.persisted && !location.hash){ scrollTo(0,0); if(lenis) lenis.scrollTo(0,{immediate:true}); } });
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click', e=>{ const t=document.querySelector(a.getAttribute('href')); if(t){ e.preventDefault(); lenis ? lenis.scrollTo(t) : t.scrollIntoView({behavior:'smooth'}); } }));
 
 /* ---------- morphing: time-based, triggered by section, prompt or nothing ---------- */
@@ -762,6 +800,18 @@ function stepJelly(){
 }
 $$('.btn, .ask button, .nav a.cta, .knobs button').forEach(el=>makeJelly(el));
 $$('.team div').forEach(el=>makeJelly(el, {amp:.7}));
+/* the colour wave hitting the nav: the bar bounces up and squashes, leaning away from where the wave came from,
+   then the active pill and the Email button wobble as the wave rolls through */
+const navJ = RM ? null : {el:$('.nav'), x:0,vx:0, y:0,vy:0, sx:0,vsx:0, sy:0,vsy:0, sk:0,vsk:0, tx:0,ty:0,tsx:0,tsy:0,tsk:0, hov:false, press:null, amp:1};
+if(navJ) jellies.push(navJ);
+function navWave(fromX){
+  if(!navJ) return;
+  const r = navJ.el.getBoundingClientRect(), side = cl((fromX - (r.left + r.width/2))/(r.width/2), -1, 1);
+  navJ.vy -= 4.6; navJ.vsy -= .065; navJ.vsx += .045; navJ.vsk += -side*2.4; navJ.vx += -side*1.6;
+  setTimeout(()=>{ const b = $('.nav .bead'); if(b.style.opacity !== '0'){ b.classList.remove('jig'); void b.offsetWidth; b.classList.add('jig'); } }, 90);
+  const cta = jellies.find(J=>J.el.matches('.nav a.cta'));
+  if(cta) setTimeout(()=>{ cta.vsy -= .09; cta.vsx += .07; cta.vy -= 2.5; cta.vsk += -side*2; }, 160);
+}
 // the prompt pills wobble as you type (but don't squash while you click into the field)
 $$('.ask').forEach(f=>{ const J = makeJelly(f, {amp:.35, noPress:true}); if(!J) return;
   f.querySelector('input').addEventListener('input', ()=>{ J.vsx += .025; J.vsy -= .02; J.vsk += (Math.random()-.5)*1.2; }); });
@@ -993,9 +1043,15 @@ function frame(now){
   if(favT0 >= 0){ const now = performance.now(), p = (now - favT0)/1000;
     if(p >= 1){ favT0 = -1; setFav(PAL[tf].c); }
     else if(now - favLast > 50){ favLast = now; setFav('#'+accent.getHexString(), .2*Math.sin(p*Math.PI*3.5)*Math.pow(1-p, 1.6)); } }
-  bgT.set(PAL[tf].bg); cT.set(PAL[tf].c); scene.background.lerp(bgT, .06); accent.lerp(cT, .06);
+  cT.set(PAL[tf].c); accent.lerp(cT, .06);
+  if(tf !== bgAt){   // a new section: its colour starts spreading out of the jelly
+    const p = sp0 < 0 ? 1 : (performance.now() - sp0)/SPREAD;
+    if(p >= .45) bgA.copy(bgB);   // interrupted late: the old spread counts as done
+    bgB.set(PAL[tf].bg); bgAt = tf; bgU.sf.value.fromArray(BLOB[tf][0]); bgU.sp.value.fromArray(BLOB[tf][1]);
+    if(RM){ bgA.copy(bgB); sp0 = -1; } else sp0 = performance.now();
+    document.documentElement.style.setProperty('--bg', PAL[tf].bg);
+  }
   document.documentElement.style.setProperty('--c', '#'+accent.getHexString());
-  document.documentElement.style.setProperty('--bg', '#'+scene.background.getHexString());
 
   FORMS.forEach(F=>F.visible=false); drop.visible=false;
   const A = FORMS[i], B = FORMS[j];
@@ -1058,6 +1114,23 @@ function frame(now){
   }
 
   stepLetters(); stepJelly(); stepNums(performance.now()); if(FLY) stepFlyers(performance.now());
+  { // spread the page colour out from where the jelly sits on screen
+    const v = rig.position.clone().project(camera), asp = camera.aspect;
+    bgU.ctr.value.set(v.x, v.y); bgU.asp.value = asp; bgU.t.value = W;
+    if(sp0 >= 0){
+      const p = Math.min(1, (performance.now() - sp0)/SPREAD), e = 1 - Math.pow(1-p, 3);
+      const cx = v.x*asp/2, cy = v.y/2, far = Math.max(Math.hypot(asp/2+Math.abs(cx), .5+Math.abs(cy)), .01);
+      const wob = .34 * Math.pow(1-p, 1.3);   // lumpy while small, rounding out as it fills
+      bgU.wob.value = wob; bgU.rad.value = far * 1.06 * e / (1 - wob);
+      if(p >= 1){ bgA.copy(bgB); sp0 = -1; bgU.rad.value = 0; bgU.wob.value = 0; }
+    }
+    scene.background.copy(bgA);
+    if(navAt !== bgAt){   // the nav changes colour when the blob reaches its middle
+      const r = navEl.getBoundingClientRect();
+      if(blobCovers(r.left + r.width/2, r.top + r.height/2)){ navAt = bgAt; navEl.style.setProperty('--c', PAL[navAt].c);
+        if(sp0 >= 0) navWave((v.x + 1)/2*innerWidth); }
+    }
+  }
   renderer.render(scene, camera);
   if(!J3.ready && ++J3.frames > 20 && J3.settled) J3.ready = true;   // drawn, and the icon has settled behind the headline
   requestAnimationFrame(frame);
