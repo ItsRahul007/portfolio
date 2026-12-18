@@ -209,6 +209,8 @@ h1,h2{font-size:clamp(46px,9vw,164px);line-height:.88;letter-spacing:-.045em}
 /* headline colour (option A): near-black tinted with the section colour, the emphasised words filled in it */
 h1,h2{color:color-mix(in srgb,var(--c) 38%,#14151C)}
 h1 em,h2 em{color:var(--c);text-shadow:0 1px 0 rgba(255,255,255,.35);transition:none}
+h1 .ch,h2 .ch{color:color-mix(in srgb,var(--c) 38%,#14151C);transition:color .28s ease}
+h1 em .ch,h2 em .ch{color:var(--c)}
 h1,h2,h1 *,h2 *{pointer-events:none}
 @media (max-width:860px){ .s .copy{text-align:center} .nums,.stack,.links{justify-content:center} .nums b{margin:0 auto} .s .copy p{margin-left:auto;margin-right:auto} }
 
@@ -727,6 +729,20 @@ function splitLetters(el){
   walk(el);
 }
 $$('.s h1, .s h2').forEach(splitLetters);
+/* headline letters take the new colour as the wave passes over each one, with a little jelly hop */
+letters.forEach(L=>{ L.c = PAL[0].c; L.el.style.setProperty('--c', L.c); });
+let lettersAt = 0;
+function waveLetters(){
+  if(lettersAt === bgAt) return;
+  const want = PAL[bgAt].c, H = innerHeight; let left = 0;
+  for(const L of letters){ if(L.c === want) continue;
+    const r = L.el.getBoundingClientRect(), on = r.bottom > 0 && r.top < H;
+    if(sp0 < 0 || !on){ L.c = want; L.el.style.setProperty('--c', want); continue; }
+    if(blobCovers(r.left + r.width/2, r.top + r.height/2)){ L.c = want; L.el.style.setProperty('--c', want);
+      if(!RM){ L.vy -= 4 + Math.random()*2.5; L.vs += .14 + Math.random()*.08; } }
+    else left++; }
+  if(!left) lettersAt = bgAt;
+}
 let lp = {x:-999, y:-999}, lpDirty = true;
 addEventListener('pointermove', e=>{ lp.x = e.clientX; lp.y = e.clientY; lpDirty = true; }, {passive:true});
 addEventListener('scroll', ()=>{ lpDirty = true; }, {passive:true});
@@ -1147,6 +1163,7 @@ function frame(now){
       if(blobCovers(r.left + r.width/2, r.top + r.height/2)){ navAt = bgAt; navEl.style.setProperty('--c', PAL[navAt].c);
         if(sp0 >= 0) navWave((v.x + 1)/2*innerWidth); }
     }
+    waveLetters();
   }
   renderer.render(scene, camera);
   if(!J3.ready && ++J3.frames > 20 && J3.settled) J3.ready = true;   // drawn, and the icon has settled behind the headline
