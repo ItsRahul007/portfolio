@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rahul Ghosh — one icon, five apps</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" id="fav" href="/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Rahul Ghosh builds React, React Native and Flutter apps. One glass icon turns into each app he has shipped.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -748,6 +748,17 @@ stillBtn.addEventListener('click', ()=>{ still = !still; stillBtn.setAttribute('
 
 /* ---------- loop ---------- */
 const bgT = new THREE.Color(), cT = new THREE.Color(), accent = new THREE.Color(PAL[0].c);
+/* tab icon: a small jelly app icon in the colour of the section you're on */
+const favEl = $('#fav'); let favAt = -1;
+function setFav(c){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>`
+    + `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".72"/><stop offset=".55" stop-color="${c}"/></linearGradient>`
+    + `<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`
+    + `<rect x="4" y="4" width="56" height="56" rx="18" fill="${c}"/><rect x="4" y="4" width="56" height="56" rx="18" fill="url(#g)"/>`
+    + `<rect x="15" y="8" width="34" height="15" rx="7.5" fill="url(#h)"/>`
+    + `<circle cx="32" cy="36" r="9" fill="#fff" fill-opacity=".92"/></svg>`;
+  favEl.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
 let T = 0, last = performance.now(), lastY = scrollY, sx = SIDE[0], s0 = 1, lastSec = -1;
 function frame(now){
   if(lenis) lenis.raf(now);
@@ -764,6 +775,7 @@ function frame(now){
 
   // colours follow whatever the object is turning into
   const tf = mo ? mo.b : shown;
+  if(tf !== favAt){ favAt = tf; setFav(PAL[tf].c); }
   bgT.set(PAL[tf].bg); cT.set(PAL[tf].c); scene.background.lerp(bgT, .06); accent.lerp(cT, .06);
   document.documentElement.style.setProperty('--c', '#'+accent.getHexString());
   document.documentElement.style.setProperty('--bg', '#'+scene.background.getHexString());
