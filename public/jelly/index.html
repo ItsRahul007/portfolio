@@ -133,7 +133,19 @@ main{pointer-events:none}
 .knobs button[aria-pressed="true"]{background:var(--c);color:#fff}
 /* contact prompt */
 .ask.mail{max-width:520px}
-.copied{font-size:13px;color:var(--mut);margin-left:6px}
+.copied{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cbub{position:fixed;z-index:40;pointer-events:none;padding:7px 16px 8px;border-radius:18px;color:#fff;text-align:center;white-space:nowrap;
+  font:500 12.5px 'Geist',system-ui;transform-origin:var(--tail,50%) 0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 72%,#fff),var(--c) 62%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.14),0 16px 28px -14px var(--c)}
+.cbub b{display:block;font:800 16px/1.1 'Bricolage Grotesque',system-ui;letter-spacing:-.01em}
+.cbub span{display:block;opacity:.88;margin-top:2px}
+.cbub::before{content:"";position:absolute;left:14%;right:14%;top:4px;height:30%;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))}
+.cbub::after{content:"";position:absolute;left:var(--tail,50%);top:-8px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--c);box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.cbub.up{transform-origin:var(--tail,50%) 100%}
+.cbub.up::after{top:auto;bottom:-8px}
+.cdrop{position:fixed;z-index:39;pointer-events:none;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 14%,color-mix(in srgb,var(--c) 70%,#fff) 34%,var(--c) 72%)}
 @media (max-width:860px){.ask{max-width:100%}.ask label{font-size:14px}.ask input{font-size:18px}}
 
 /* jelly secondary buttons + cards (same material as the primary button, tinted and translucent) */
@@ -282,7 +294,6 @@ h1,h2,h1 *,h2 *{pointer-events:none}
 <script>document.documentElement.classList.add('js');if('scrollRestoration' in history) history.scrollRestoration='manual';if(!location.hash) window.scrollTo(0,0);</script>
 <canvas id="gl" aria-hidden="true"></canvas>
 <nav class="nav"><span class="bead"></span><b>Rahul Ghosh</b><a class="l" data-sec="1" href="#billing">Work</a><a class="l" data-sec="6" href="#team">How I work</a><a class="l" data-sec="7" href="#contact">Contact</a><a class="cta" href="mailto:rahulghosh.dev@gmail.com">Email me</a></nav>
-<div class="knobs"><button id="still" aria-pressed="false" aria-label="Hold still" title="Hold still"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button></div>
 
 <main>
   <section class="s" data-f="0" id="top">
@@ -376,7 +387,7 @@ h1,h2,h1 *,h2 *{pointer-events:none}
     </div>
   </section>
 </main>
-<footer><span>Rahul Ghosh · 2026</span><span>Trial design</span></footer>
+<footer><span>Rahul Ghosh · 2026</span></footer>
 
 <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 <script type="module">
@@ -439,7 +450,7 @@ function blobCovers(x, y){   // screen px
   const n = .5*Math.sin(a*f.x + p.x + t*1.9) + .3*Math.sin(a*f.y + p.y - t*2.6) + .2*Math.sin(a*f.z + p.z + t*1.3);
   return Math.hypot(dx, dy) < u.rad.value*(1 + u.wob.value*n);
 }
-const SPREAD = 1150;
+const SPREAD = 1800;
 const SPREAD_DELAY = 380;   // the jelly moves first, then the colour bursts out of it
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
@@ -743,6 +754,25 @@ function waveLetters(){
     else left++; }
   if(!left) lettersAt = bgAt;
 }
+/* the jelly buttons, chips and the ask box jiggle when the wave reaches them (their colours stay as they are) */
+let jelliesAt = -1;
+function waveJellies(){
+  if(jelliesAt === bgAt) return;
+  const want = bgAt, H = innerHeight, W_ = innerWidth; let left = 0;
+  // the current section's buttons wait for the wave: if they are still below the screen when it passes
+  // (scrolling down), they jiggle as soon as they scroll into view
+  const here = secs[bgAt];
+  for(const J of jellies){
+    if(J.navOwned === undefined){ J.navOwned = !!J.el.closest('.nav'); J.sec = J.el.closest('.s'); }
+    if(J.navOwned || J.w === want) continue;
+    if(J.w === undefined || (J.sec && J.sec !== here)){ J.w = want; continue; }
+    const r = J.el.getBoundingClientRect(), on = r.width > 0 && r.bottom > 0 && r.top < H*.92 && r.right > 0 && r.left < W_;
+    if(!on){ left++; continue; }
+    if(sp0 < 0 || blobCovers(r.left + r.width/2, r.top + r.height/2)){ J.w = want;
+      const k = J.amp || 1; J.vy -= 3.2*k; J.vsy -= .07*k; J.vsx += .055*k; J.vsk += (Math.random() - .5)*3*k; }
+    else left++; }
+  if(!left) jelliesAt = bgAt;
+}
 let lp = {x:-999, y:-999}, lpDirty = true;
 addEventListener('pointermove', e=>{ lp.x = e.clientX; lp.y = e.clientY; lpDirty = true; }, {passive:true});
 addEventListener('scroll', ()=>{ lpDirty = true; }, {passive:true});
@@ -1030,16 +1060,56 @@ const IDEAS = ['a bill','a barcode','a chat','a video player','a shopping bag','
 $('#mailask').addEventListener('submit', e=>{ e.preventDefault(); const need = $('#need').value.trim() || 'an app';
   location.href = `mailto:rahulghosh.dev@gmail.com?subject=${encodeURIComponent('I need '+need)}&body=${encodeURIComponent('Hi Rahul,\n\nI need '+need+'.\n\n')}`;
   FORMS[7].userData.pt = T; FORMS[7].userData.poke(); kick(.5); });
-$('#copy').addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText('rahulghosh.dev@gmail.com'); $('#copied').textContent = 'Copied: rahulghosh.dev@gmail.com'; }catch{ $('#copied').textContent = 'rahulghosh.dev@gmail.com'; } setTimeout(()=>$('#copied').textContent='',2600); });
+/* copy email: the button squashes, a jelly bubble pops out of it with the address, a few drops splash, then it floats away */
+const EMAIL = 'rahulghosh.dev@gmail.com';
+let bubble = null;
+$('#copy').addEventListener('click', async ()=>{
+  const btn = $('#copy'); let ok = true;
+  try{ await navigator.clipboard.writeText(EMAIL); }catch{ ok = false; }
+  $('#copied').textContent = ok ? 'Copied ' + EMAIL : EMAIL;
+  setTimeout(()=>$('#copied').textContent = '', 2600);
+  const J = jellies.find(j=>j.el === btn); if(J){ J.vsy -= .16; J.vsx += .13; J.vy += 2; }
+  if(bubble) bubble.remove();
+  const r = btn.getBoundingClientRect(), cx = r.left + r.width/2;
+  const b = bubble = document.createElement('div'); b.className = 'cbub'; b.setAttribute('aria-hidden', 'true'); b.y0 = scrollY;
+  b.innerHTML = (ok ? '<b>Copied ✓</b>' : '<b>Here it is</b>') + '<span>' + EMAIL + '</span>';
+  document.body.appendChild(b);
+  const w = b.offsetWidth, left = Math.max(12, Math.min(innerWidth - w - 12, cx - w/2));
+  b.style.left = left + 'px';
+  const up = r.bottom + 14 + b.offsetHeight > innerHeight - 6;   // drops out below the button, or above it when there's no room
+  b.classList.toggle('up', up); b.style.top = (up ? r.top - 14 - b.offsetHeight : r.bottom + 14) + 'px'; const dir = up ? -1 : 1;
+  b.style.setProperty('--tail', (cx - left) + 'px');
+  const hold = 2100;
+  if(RM){ setTimeout(()=>{ if(bubble === b){ b.remove(); bubble = null; } }, hold); return; }
+  b.animate([
+    {transform:`translateY(${-26*dir}px) scale(.15,.1)`, opacity:0},
+    {transform:`translateY(${6*dir}px) scale(1.14,.86)`, opacity:1, offset:.38},
+    {transform:`translateY(${-2*dir}px) scale(.93,1.08)`, offset:.62},
+    {transform:'translateY(0) scale(1.03,.98)', offset:.82},
+    {transform:'none', opacity:1}
+  ], {duration:640, easing:'cubic-bezier(.3,.7,.3,1)'});
+  b.animate([{transform:'none', opacity:1}, {transform:`translateY(${-30*dir}px) scale(.4,.3)`, opacity:0}],   // slurps back into the button
+    {duration:420, delay:hold, easing:'cubic-bezier(.5,0,.75,0)', fill:'forwards'}).onfinish = ()=>{ b.remove(); if(bubble === b) bubble = null; };
+  // a few jelly drops splash out of the button
+  for(let i = 0; i < 7; i++){
+    const d = document.createElement('i'); d.className = 'cdrop'; document.body.appendChild(d);
+    const a = -Math.PI/2 + (i - 3)*.42 + (Math.random() - .5)*.25, v = 70 + Math.random()*60, sc = .6 + Math.random()*.7;
+    d.style.left = cx + 'px'; d.style.top = (r.top + r.height*.3) + 'px';
+    const dx = Math.cos(a)*v, dy = Math.sin(a)*v;
+    d.animate([
+      {transform:`translate(0,0) scale(${sc*.4})`, opacity:1},
+      {transform:`translate(${dx*.7}px,${dy*.8}px) scale(${sc*1.1},${sc*.9})`, opacity:1, offset:.45},
+      {transform:`translate(${dx}px,${dy*.55 + 70}px) scale(${sc*.8},${sc*1.15})`, opacity:0}
+    ], {duration:720 + Math.random()*200, easing:'cubic-bezier(.25,.6,.4,1)'}).onfinish = ()=>d.remove();
+  }
+});
+addEventListener('scroll', ()=>{ if(bubble && Math.abs(scrollY - bubble.y0) > 80){ bubble.remove(); bubble = null; } }, {passive:true});
 
 /* ---------- team cards poke their 3D icon ---------- */
 $$('.team div').forEach(card=>card.addEventListener('pointerenter', ()=>{ FORMS[6].userData.kpoke[+card.dataset.k] = T; }));
 
 /* ---------- hold still ---------- */
 let still = RM;
-const stillBtn = $('#still');
-stillBtn.setAttribute('aria-pressed', String(still));
-stillBtn.addEventListener('click', ()=>{ still = !still; stillBtn.setAttribute('aria-pressed', String(still)); stillBtn.setAttribute('aria-label', still?'Move again':'Hold still'); stillBtn.title = stillBtn.getAttribute('aria-label'); });
 
 /* ---------- loop ---------- */
 const bgT = new THREE.Color(), cT = new THREE.Color(), accent = new THREE.Color(PAL[0].c);
@@ -1163,7 +1233,7 @@ function frame(now){
       if(blobCovers(r.left + r.width/2, r.top + r.height/2)){ navAt = bgAt; navEl.style.setProperty('--c', PAL[navAt].c);
         if(sp0 >= 0) navWave((v.x + 1)/2*innerWidth); }
     }
-    waveLetters();
+    waveLetters(); waveJellies();
   }
   renderer.render(scene, camera);
   if(!J3.ready && ++J3.frames > 20 && J3.settled) J3.ready = true;   // drawn, and the icon has settled behind the headline
