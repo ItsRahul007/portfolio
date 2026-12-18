@@ -173,9 +173,10 @@ main{pointer-events:none}
 
 
 /* ---------- loader: a jelly icon bouncing through the apps ---------- */
-.jload{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#DDE1F2;transition:background-color .5s ease,opacity .55s ease}
+.jload{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#DDE1F2;overflow:hidden;transition:opacity .55s ease}
 .jload.out{opacity:0;pointer-events:none}
-.jload .stage{position:relative;width:140px;height:210px}
+.jload .stage{position:relative;z-index:1;width:140px;height:210px}
+.jload .blob{position:fixed;left:0;top:0;z-index:0;pointer-events:none;will-change:transform,border-radius}
 .jload .ico{--c:#4F5BFF;position:absolute;left:50%;bottom:34px;width:92px;height:92px;margin-left:-46px;border-radius:28px;padding:17px;
   display:grid;grid-template-columns:1fr 1fr;gap:11px;transform-origin:50% 100%;will-change:transform;
   background:linear-gradient(165deg,color-mix(in srgb,var(--c) 62%,#fff),var(--c) 58%);
@@ -263,7 +264,31 @@ h1,h2,h1 *,h2 *{pointer-events:none}
   // one colour per app, same as the sections: billing, receiving, chat, player, shop
   var APPS = [['#5B7BFF','#CBD6FF'],['#21B57E','#BCEAD4'],['#7166FF','#D5D0FF'],['#FF6A5A','#FFCFC3'],['#E0A043','#F3D7AC']];
   var k = 0, shown = 0, target = 12, t0 = performance.now(), leaving = false;
-  function paint(i){ ico.style.setProperty('--c', APPS[i][0]); L.style.backgroundColor = APPS[i][1]; }
+  // each app's blob has its own lumpy outline that rounds off as it fills the screen
+  var BLOBS = [
+    ['38% 62% 57% 43% / 46% 38% 62% 54%', '61% 39% 44% 56% / 58% 52% 48% 42%'],
+    ['57% 43% 35% 65% / 40% 61% 39% 60%', '44% 56% 62% 38% / 55% 42% 58% 45%'],
+    ['46% 54% 64% 36% / 63% 41% 59% 37%', '60% 40% 41% 59% / 42% 57% 43% 58%'],
+    ['63% 37% 48% 52% / 37% 55% 45% 63%', '41% 59% 57% 43% / 60% 44% 56% 40%'],
+    ['35% 65% 52% 48% / 52% 36% 64% 48%', '56% 44% 38% 62% / 44% 60% 40% 56%'],
+    ['50% 50% 44% 56% / 56% 48% 52% 44%', '47% 53% 55% 45% / 47% 55% 45% 53%']];
+  var fading = false;
+  function spread(col, shape, ms){
+    if(RMq || !L.animate){ L.style.backgroundColor = col; return; }
+    var r = ico.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+    var far = Math.max(Math.hypot(cx, cy), Math.hypot(innerWidth - cx, cy), Math.hypot(cx, innerHeight - cy), Math.hypot(innerWidth - cx, innerHeight - cy));
+    var d = far*2*1.06, b = document.createElement('div'); b.className = 'blob';
+    b.style.cssText += ';width:'+d+'px;height:'+d+'px;background:'+col+';left:'+(cx - d/2)+'px;top:'+(cy - d/2)+'px';
+    L.insertBefore(b, L.querySelector('.stage'));
+    var sh = BLOBS[shape], rot = (shape % 2 ? -1 : 1) * 40;
+    var a = b.animate([
+      {transform:'scale(.04) rotate(0deg)', borderRadius:sh[0]},
+      {transform:'scale(.45) rotate('+(rot*.5)+'deg)', borderRadius:sh[1], offset:.45},
+      {transform:'scale(1) rotate('+rot+'deg)', borderRadius:'50%'}
+    ], {duration:ms || 900, easing:'cubic-bezier(.25,.7,.3,1)', fill:'forwards'});
+    a.onfinish = function(){ if(!fading) L.style.backgroundColor = col; b.remove(); };
+  }
+  function paint(i){ ico.style.setProperty('--c', APPS[i][0]); spread(APPS[i][1], i); }
   ico.addEventListener('animationiteration', function(){ if(leaving) return; k = (k+1) % APPS.length; paint(k); if(ready() && shown > 98) finish(); });
   document.fonts && document.fonts.ready.then(function(){ target = Math.max(target, 55); });
   function ready(){ return window.__jelly && window.__jelly.ready; }
@@ -282,7 +307,7 @@ h1,h2,h1 *,h2 *{pointer-events:none}
   function finish(force){
     if(leaving) return; leaving = true;
     // back to the hero's colours, then grow into the real 3D icon behind the headline
-    ico.style.setProperty('--c', '#4F5BFF'); L.style.backgroundColor = '#DDE1F2'; pctEl.style.opacity = 0;
+    ico.style.setProperty('--c', '#4F5BFF'); spread('#DDE1F2', 5, 520); pctEl.style.opacity = 0;
     var rect = !force && window.__jelly && window.__jelly.iconRect && window.__jelly.iconRect();
     var done = function(){ L.classList.add('out'); document.documentElement.classList.remove('loading'); window.__jelly && window.__jelly.heroDrop && window.__jelly.heroDrop();
       setTimeout(function(){ L.remove(); }, 650); };
@@ -298,7 +323,9 @@ h1,h2,h1 *,h2 *{pointer-events:none}
       {transform:'translate('+dx+'px,'+dy+'px) scale('+(sc*.95)+','+(sc*1.05)+')', offset:.82},
       {transform:'translate('+dx+'px,'+dy+'px) scale('+sc+','+sc+')'}
     ], {duration:900, easing:'cubic-bezier(.3,.7,.3,1)', fill:'forwards'});
-    setTimeout(function(){ L.style.backgroundColor = 'transparent'; }, 380);   // the page shows through as it grows
+    setTimeout(function(){ fading = true; L.style.backgroundColor = 'transparent';   // the page shows through as it grows
+      L.style.transition = 'background-color .45s ease,opacity .55s ease';
+      [].forEach.call(L.querySelectorAll('.blob'), function(b){ b.style.transition = 'opacity .45s ease'; b.style.opacity = 0; }); }, 380);
     a.onfinish = done;
   }
 })();
@@ -1148,16 +1175,45 @@ let still = RM;
 
 /* ---------- loop ---------- */
 const bgT = new THREE.Color(), cT = new THREE.Color(), accent = new THREE.Color(PAL[0].c);
-/* tab icon: a small jelly app icon in the colour of the section you're on */
+/* tab icon: a small jelly version of the section's own model, in the section's colour */
 const favEl = $('#fav'); let favAt = -1, favT0 = -1, favLast = 0;
-function setFav(c, k=0){
+const FAVB = (d) => `<path d="${d}" fill="$C"/><path d="${d}" fill="url(#g)"/>`;   // glass body: flat colour + top-lit gradient
+const RR = (x,y,w,h,r) => `M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 -${r} ${r}h-${w-2*r}a${r} ${r} 0 0 1 -${r} -${r}v-${h-2*r}a${r} ${r} 0 0 1 ${r} -${r}z`;
+const GLOSS = (x,y,w,h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="url(#h)"/>`;
+const W_ = (x,y,w,h,o=.92) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w,h)/2}" fill="#fff" fill-opacity="${o}"/>`;
+const FAV = [
+  // 0 hero: the app icon
+  FAVB(RR(4,4,56,56,18)) + GLOSS(15,8,34,15) + `<circle cx="32" cy="36" r="9" fill="#fff" fill-opacity=".92"/>`,
+  // 1 billing: a bill with a torn edge and printed lines
+  FAVB('M18 4h28a5 5 0 0 1 5 5v51l-5.5-3.5-5.5 3.5-5.5-3.5-5 3.5-5.5-3.5-5.5 3.5-5.5-3.5V9a5 5 0 0 1 5-5z') + GLOSS(20,7,24,9)
+    + W_(20,20,24,4.5) + W_(20,29,16,4.5,.7) + W_(20,38,20,4.5,.7) + W_(31,47,13,5),
+  // 2 retail: a barcode label with the red scan line
+  FAVB(RR(3,9,58,46,12)) + GLOSS(12,11,40,9)
+    + [[11,3],[16,2],[20,4.5],[27,2],[31,3],[36,2],[40,4.5],[47,2],[51,3]].map(([x,w])=>`<rect x="${x}" y="19" width="${w}" height="27" fill="#fff" fill-opacity=".92"/>`).join('')
+    + `<rect x="7" y="31" width="50" height="3" rx="1.5" fill="#FF3B30"/>`,
+  // 3 chat: a speech bubble with three dots
+  FAVB('M20 5h24a16 16 0 0 1 16 16v10a16 16 0 0 1-16 16H26l-12 11v-11.6A16 16 0 0 1 4 31V21A16 16 0 0 1 20 5z') + GLOSS(14,8,36,10)
+    + `<circle cx="20" cy="26" r="4.2" fill="#fff" fill-opacity=".92"/><circle cx="32" cy="26" r="4.2" fill="#fff" fill-opacity=".92"/><circle cx="44" cy="26" r="4.2" fill="#fff" fill-opacity=".92"/>`,
+  // 4 video player: a screen with pause bars and a progress bar
+  FAVB(RR(3,8,58,48,14)) + `<rect x="9" y="14" width="46" height="27" rx="6" fill="#14151C" fill-opacity=".78"/>` + GLOSS(14,15,36,7)
+    + W_(26,21,4.5,13) + W_(33.5,21,4.5,13) + W_(10,46,44,3.5,.45) + W_(10,46,20,3.5),
+  // 5 shop: a shopping bag
+  `<path d="M22 24v-6a10 10 0 0 1 20 0v6" fill="none" stroke="$C" stroke-width="5" stroke-linecap="round"/>`
+    + FAVB('M12 21h40a4 4 0 0 1 4 3.6l3 29A6 6 0 0 1 53 60H11a6 6 0 0 1-6-6.4l3-29A4 4 0 0 1 12 21z') + GLOSS(14,23,36,9)
+    + `<circle cx="22" cy="31" r="2.6" fill="#fff" fill-opacity=".9"/><circle cx="42" cy="31" r="2.6" fill="#fff" fill-opacity=".9"/>`,
+  // 6 how I work: four tiles that split apart
+  FAVB(RR(4,4,26,26,8)) + FAVB(RR(34,4,26,26,8)) + FAVB(RR(4,34,26,26,8)) + FAVB(RR(34,34,26,26,8))
+    + GLOSS(8,6,18,7) + GLOSS(38,6,18,7) + `<rect x="34" y="34" width="26" height="26" rx="8" fill="#fff" fill-opacity=".35"/>`,
+  // 7 contact: the app icon with one notification
+  FAVB(RR(4,8,52,52,17)) + GLOSS(14,12,32,14) + `<circle cx="30" cy="38" r="8.5" fill="#fff" fill-opacity=".92"/>`
+    + `<circle cx="50" cy="13" r="11" fill="#FF3B30"/><text x="50" y="17.6" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="13" fill="#fff">1</text>`,
+];
+function setFav(c, k=0, f=0){
   const sx = (1+k).toFixed(3), sy = (1-k).toFixed(3);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>`
     + `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".72"/><stop offset=".55" stop-color="${c}"/></linearGradient>`
     + `<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`
-    + `<g transform="translate(32 60) scale(${sx} ${sy}) translate(-32 -60)"><rect x="4" y="4" width="56" height="56" rx="18" fill="${c}"/><rect x="4" y="4" width="56" height="56" rx="18" fill="url(#g)"/>`
-    + `<rect x="15" y="8" width="34" height="15" rx="7.5" fill="url(#h)"/>`
-    + `<circle cx="32" cy="36" r="9" fill="#fff" fill-opacity=".92"/></g></svg>`;
+    + `<g transform="translate(32 60) scale(${sx} ${sy}) translate(-32 -60)">` + FAV[f].split('$C').join(c) + `</g></svg>`;
   favEl.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
 let T = 0, last = performance.now(), lastY = scrollY, sx = SIDE[0], s0 = 1, lastSec = -1;
@@ -1177,10 +1233,10 @@ function frame(now){
   // colours follow whatever the object is turning into
   const tf = mo ? mo.b : shown;
   // tab icon: the colour slides over and the icon squashes and wobbles like jelly (about 1s)
-  if(tf !== favAt){ const first = favAt < 0; favAt = tf; if(first || RM){ setFav(PAL[tf].c); } else favT0 = performance.now(); }
+  if(tf !== favAt){ const first = favAt < 0; favAt = tf; if(first || RM){ setFav(PAL[tf].c, 0, tf); } else favT0 = performance.now(); }
   if(favT0 >= 0){ const now = performance.now(), p = (now - favT0)/1000;
-    if(p >= 1){ favT0 = -1; setFav(PAL[tf].c); }
-    else if(now - favLast > 50){ favLast = now; setFav('#'+accent.getHexString(), .2*Math.sin(p*Math.PI*3.5)*Math.pow(1-p, 1.6)); } }
+    if(p >= 1){ favT0 = -1; setFav(PAL[tf].c, 0, tf); }
+    else if(now - favLast > 50){ favLast = now; setFav('#'+accent.getHexString(), .2*Math.sin(p*Math.PI*3.5)*Math.pow(1-p, 1.6), tf); } }
   cT.set(PAL[tf].c); accent.lerp(cT, .06);
   if(tf !== bgAt){   // a new section: its colour starts spreading out of the jelly
     const p = sp0 < 0 ? 1 : (performance.now() - sp0)/SPREAD;
