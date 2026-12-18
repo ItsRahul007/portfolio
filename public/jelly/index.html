@@ -910,8 +910,25 @@ function measureNums(){
     items.forEach((N,k)=>{ const raw = (start - top)/Math.max(1, start - end); N.p = cl(raw*1.15 - k*.07); });
   });
 }
-if(!RM && !FLY){ addEventListener('scroll', measureNums, {passive:true}); addEventListener('resize', measureNums); measureNums();
-  nums.forEach(N=>{ N.ss = 0; }); }
+// not tied to the scroll any more: when a section becomes the current one (as the jelly starts to move),
+// its numbers count 0 -> full on their own, one after another. They reset only once the section is off screen.
+const NUM_DUR = 1100, NUM_GAP = 120;
+const numStart = new Map();   // section -> when its count starts
+let numSec = -1;
+if(!RM && !FLY){
+  nums.forEach(N=>{ N.ss = 0; N.p = 0; N.k = nums.filter(M=>M.sec===N.sec).indexOf(N); });
+}
+function driveNums(now){
+  if(RM || FLY) return;
+  if(lastSec !== numSec){ numSec = lastSec; const sec = secs[lastSec];
+    if(sec && !nums.some(N=>N.sec===sec && N.p > 0)) numStart.set(sec, now + SPREAD_DELAY); }
+  const cur = secs[lastSec], H = innerHeight;
+  for(const N of nums){
+    if(N.sec === cur){ const t0 = numStart.get(cur); if(t0 !== undefined) N.p = cl((now - t0 - N.k*NUM_GAP)/NUM_DUR); continue; }
+    const r = N.sec.getBoundingClientRect();
+    if(r.bottom < 0 || r.top > H){ N.p = 0; numStart.delete(N.sec); }
+  }
+}
 
 /* ?nums=fly: each character of a stat jumps out of the jelly model and bounces over to its place */
 const flyers = [];
@@ -977,6 +994,7 @@ function stepFlyers(now){
   }
 }
 function stepNums(now){
+  driveNums(performance.now());
   for(const N of nums){
     let target = 1;
     if(!RM && !FLY && Math.abs(N.p - N.pd) > .0005){
