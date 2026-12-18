@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#DDE1F2;--ink:#14151C;--mut:#5C5F70;--c:#4F5BFF;--pad:clamp(20px,5vw,72px)}
+:root{--bg:#DDE1F2;--ink:#14151C;--mut:#4B4E5F;--c:#4F5BFF;--pad:clamp(20px,5vw,72px)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);overflow-x:clip}
 html.lenis,html.lenis body{height:auto}
@@ -204,7 +204,9 @@ main{pointer-events:none}
 @media (prefers-reduced-motion:reduce){.jload .ico,.jload .sh{animation:none}}
 
 /* ---------- layout D: centred type in front of the model ---------- */
-@media (min-width:861px){ .s .copy :is(h1,h2) + p{margin-top:clamp(100px,19vh,190px)} }
+@media (min-width:861px){ .s .copy :is(h1,h2) + .cbody{margin-top:clamp(100px,19vh,190px)} .s .copy .cbody > p:first-child{margin-top:0} }
+.cbody{position:relative;isolation:isolate;width:fit-content;max-width:100%;margin-inline:auto}
+
 .kick{background:rgba(255,255,255,.72);padding:6px 13px;border-radius:99px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(20,21,28,.05)}
 @media (min-width:861px){
   .s,.s.r,.s.c{justify-content:center;text-align:center}
@@ -221,8 +223,18 @@ h1,h2{font-size:clamp(46px,9vw,164px);line-height:.88;letter-spacing:-.045em}
 /* headline colour (option A): near-black tinted with the section colour, the emphasised words filled in it */
 h1,h2{color:color-mix(in srgb,var(--c) 38%,#14151C)}
 h1 em,h2 em{color:var(--c);text-shadow:0 1px 0 rgba(255,255,255,.35);transition:none}
-h1 .ch,h2 .ch{color:color-mix(in srgb,var(--c) 38%,#14151C);transition:color .28s ease}
-h1 em .ch,h2 em .ch{color:var(--c)}
+/* small text under the headlines: a very dark shade of each section's colour, with a soft light glow
+   so it still reads where it crosses the jelly model (the nav and footer keep the grey) */
+.s[data-f="0"],.s[data-f="6"],.s[data-f="7"]{--mut:#141737}
+.s[data-f="1"]{--mut:#151C3C}
+.s[data-f="2"]{--mut:#0B271E}
+.s[data-f="3"]{--mut:#1A173B}
+.s[data-f="4"]{--mut:#000}
+.s[data-f="5"]{--mut:#30220E}
+.s .copy p,.s .nums li>span,.s .kick,.s .note,.s .reply,.s .team span{text-shadow:0 0 .5em rgba(255,255,255,.55),0 0 1px rgba(255,255,255,.6)}
+h1 .ch,h2 .ch{color:color-mix(in srgb,var(--c) 22%,#14151C);transition:color .28s ease;
+  text-shadow:0 0 1px rgba(255,255,255,.55),0 0 .08em rgba(255,255,255,.45),0 .02em .18em rgba(255,255,255,.3)}
+h1 em .ch,h2 em .ch{color:var(--t,var(--c))}
 h1,h2,h1 *,h2 *{pointer-events:none}
 @media (max-width:860px){ .s .copy{text-align:center} .nums,.stack,.links{justify-content:center} .nums b{margin:0 auto} .s .copy p{margin-left:auto;margin-right:auto} }
 
@@ -406,8 +418,8 @@ const decay = (dt, f=9, d=3.2) => dt<0||dt>2 ? 0 : Math.sin(dt*f*Math.PI)*Math.e
 
 /* per-form palette: page background + glass colour */
 const PAL = [
-  {bg:'#DDE1F2', c:'#4F5BFF'}, {bg:'#CBD6FF', c:'#5B7BFF'}, {bg:'#BCEAD4', c:'#21B57E'}, {bg:'#D5D0FF', c:'#7166FF'},
-  {bg:'#FFCFC3', c:'#FF6A5A'}, {bg:'#F3D7AC', c:'#E0A043'}, {bg:'#D9DAE6', c:'#4F5BFF'}, {bg:'#DDE1F2', c:'#4F5BFF'},
+  {bg:'#DDE1F2', c:'#4F5BFF', t:'#3D48E0'}, {bg:'#CBD6FF', c:'#5B7BFF', t:'#2F4BD6'}, {bg:'#BCEAD4', c:'#21B57E', t:'#0B7A52'}, {bg:'#D5D0FF', c:'#7166FF', t:'#4B36D1'},
+  {bg:'#FFCFC3', c:'#FF6A5A', t:'#C2321F'}, {bg:'#F3D7AC', c:'#E0A043', t:'#9A5A0A'}, {bg:'#D9DAE6', c:'#4F5BFF', t:'#3D48E0'}, {bg:'#DDE1F2', c:'#4F5BFF', t:'#3D48E0'},
 ];
 
 /* ---------- renderer ---------- */
@@ -457,7 +469,7 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 100); camera.position.set(0, 0, 10);
 const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(3, 5, 6); scene.add(key);
 scene.add(new THREE.AmbientLight(0xffffff, .35));
-const shTex = (()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); const r=g.createRadialGradient(64,64,4,64,64,62); r.addColorStop(0,'rgba(20,21,40,.35)'); r.addColorStop(1,'rgba(20,21,40,0)'); g.fillStyle=r; g.fillRect(0,0,128,128); return new THREE.CanvasTexture(c); })();
+const shTex = (()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); const r=g.createRadialGradient(64,64,4,64,64,62); r.addColorStop(0,'rgba(20,21,40,.2)'); r.addColorStop(1,'rgba(20,21,40,0)'); g.fillStyle=r; g.fillRect(0,0,128,128); return new THREE.CanvasTexture(c); })();
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.1), new THREE.MeshBasicMaterial({map:shTex, transparent:true, depthWrite:false}));
 shadow.rotation.x = -Math.PI/2; scene.add(shadow);
 
@@ -620,6 +632,10 @@ const SIDE = [0,0,0,0,0,0,0,0];
 const SC = [1.05,1.05,1.1,1.0,1.0,1.05,.78,1.05];
 
 /* ---------- sections, pointer, size ---------- */
+$$('.s .copy').forEach(copy=>{ const h = copy.querySelector('h1,h2'); if(!h) return;
+  const body = document.createElement('div'); body.className = 'cbody';
+  while(h.nextSibling) body.appendChild(h.nextSibling);
+  copy.appendChild(body); });
 const secs = $$('.s');
 // a section takes over once its headline reaches the middle of the screen (desktop);
 // on phones the headline sits low in the section, so the section's own top decides there
@@ -741,15 +757,16 @@ function splitLetters(el){
 }
 $$('.s h1, .s h2').forEach(splitLetters);
 /* headline letters take the new colour as the wave passes over each one, with a little jelly hop */
-letters.forEach(L=>{ L.c = PAL[0].c; L.el.style.setProperty('--c', L.c); });
+const paintLetter = (L, k)=>{ L.c = PAL[k].c; L.el.style.setProperty('--c', PAL[k].c); L.el.style.setProperty('--t', PAL[k].t); };
+letters.forEach(L=>paintLetter(L, 0));
 let lettersAt = 0;
 function waveLetters(){
   if(lettersAt === bgAt) return;
   const want = PAL[bgAt].c, H = innerHeight; let left = 0;
   for(const L of letters){ if(L.c === want) continue;
     const r = L.el.getBoundingClientRect(), on = r.bottom > 0 && r.top < H;
-    if(sp0 < 0 || !on){ L.c = want; L.el.style.setProperty('--c', want); continue; }
-    if(blobCovers(r.left + r.width/2, r.top + r.height/2)){ L.c = want; L.el.style.setProperty('--c', want);
+    if(sp0 < 0 || !on){ paintLetter(L, bgAt); continue; }
+    if(blobCovers(r.left + r.width/2, r.top + r.height/2)){ paintLetter(L, bgAt);
       if(!RM){ L.vy -= 4 + Math.random()*2.5; L.vs += .14 + Math.random()*.08; } }
     else left++; }
   if(!left) lettersAt = bgAt;
