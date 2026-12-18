@@ -46,6 +46,9 @@ h1 em,h2 em{font-style:normal;color:var(--c);transition:color .6s}
 .nums{display:flex;gap:30px;margin-top:28px;list-style:none}
 .s.c .nums{justify-content:center}
 .nums li{cursor:default}
+.flyer{position:fixed;left:0;top:0;z-index:6;pointer-events:none;transform-origin:50% 100%;line-height:1.1;color:var(--c);will-change:transform;text-shadow:0 1px 0 rgba(255,255,255,.6),0 8px 16px color-mix(in srgb,var(--c) 45%,transparent)}
+.nums li>span{display:inline-block;transform-origin:0 0;transition:color .35s}
+.nums li:hover>span{color:var(--c)}
 .nums b{display:block;width:max-content;font-family:'Bricolage Grotesque';font-weight:700;font-size:30px;letter-spacing:-.02em;line-height:1.1;transform-origin:50% 100%;white-space:nowrap}
 .s.c .nums b{margin:0 auto}
 .nums b .suf{display:inline-block;color:var(--c);transition:color .6s;transform-origin:0 90%}
@@ -85,7 +88,8 @@ footer{position:relative;z-index:2;padding:28px var(--pad);display:flex;justify-
 
 /* ---------- interaction layer ---------- */
 main{pointer-events:none}
-.copy,.copy *,.knobs,.knobs *{pointer-events:auto}
+.knobs,.knobs *{pointer-events:auto}
+.copy :is(a,button,input,label,.ask,.chip,.nums li,.team div,p,.kick){pointer-events:auto}
 #gl.grab{cursor:grab}#gl.grabbing{cursor:grabbing}
 /* jelly buttons: squish on press, boing on release */
 .btn,.ask button,.knobs button,.nav a.cta{position:relative;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
@@ -153,6 +157,59 @@ main{pointer-events:none}
 .jl.hov{z-index:3}
 .ask{position:relative}
 
+
+
+/* ---------- loader: a jelly icon bouncing through the apps ---------- */
+.jload{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#EEF0F7;transition:background-color .5s ease,opacity .55s ease}
+.jload.out{opacity:0;pointer-events:none}
+.jload .stage{position:relative;width:140px;height:210px}
+.jload .ico{--c:#4F5BFF;position:absolute;left:50%;bottom:34px;width:92px;height:92px;margin-left:-46px;border-radius:28px;padding:17px;
+  display:grid;grid-template-columns:1fr 1fr;gap:11px;transform-origin:50% 100%;will-change:transform;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--c) 62%,#fff),var(--c) 58%);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -9px 16px rgba(0,0,0,.14),0 20px 30px -16px var(--c);
+  transition:background .35s ease,box-shadow .35s ease;animation:jlBounce .92s infinite}
+.jload .ico::after{content:"";position:absolute;left:16%;right:16%;top:5px;height:22%;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0));pointer-events:none}
+.jload .ico i{border-radius:9px;background:rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
+.jload .ico i:first-child{background:color-mix(in srgb,var(--c) 70%,#14151C);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.jload .badge{position:absolute;right:-13px;top:-13px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  font:700 16px/1 'Bricolage Grotesque',system-ui,sans-serif;color:#fff;
+  background:radial-gradient(circle at 34% 30%,#ffb3ab 0 12%,#ff6a5b 45%,#e84a3c 100%);box-shadow:0 6px 12px -4px rgba(232,74,60,.7),inset 0 -2px 3px rgba(0,0,0,.15)}
+.jload .badge.pop{animation:jlPop .45s cubic-bezier(.3,1.6,.5,1)}
+.jload .sh{position:absolute;left:50%;bottom:22px;width:96px;height:14px;margin-left:-48px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(20,21,28,.22),transparent);animation:jlShadow .92s infinite}
+.jload .pct{position:absolute;left:0;right:0;bottom:-8px;text-align:center;font:500 13px 'Geist',system-ui,sans-serif;color:#5C5F70;font-variant-numeric:tabular-nums;letter-spacing:.02em;transition:opacity .3s}
+@keyframes jlBounce{
+  0%  {transform:translateY(0) scale(1.22,.8);animation-timing-function:cubic-bezier(.25,.8,.4,1)}
+  14% {transform:translateY(-16px) scale(.88,1.14);animation-timing-function:cubic-bezier(.2,.6,.45,1)}
+  50% {transform:translateY(-86px) scale(1,1) rotate(6deg);animation-timing-function:cubic-bezier(.55,0,.8,.45)}
+  86% {transform:translateY(-8px) scale(.92,1.1);animation-timing-function:ease-out}
+  100%{transform:translateY(0) scale(1.22,.8)}}
+@keyframes jlShadow{0%,100%{transform:scale(1.15);opacity:1}50%{transform:scale(.55);opacity:.45}}
+@keyframes jlPop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+/* the page waits under the loader, then its copy comes in once the loader has gone */
+.loading .s .copy>*{opacity:0!important;transform:translateY(24px)!important}
+@media (prefers-reduced-motion:reduce){.jload .ico,.jload .sh{animation:none}}
+
+/* ---------- layout D: centred type in front of the model ---------- */
+@media (min-width:861px){ .s .copy :is(h1,h2) + p{margin-top:clamp(100px,19vh,190px)} }
+.kick{background:rgba(255,255,255,.72);padding:6px 13px;border-radius:99px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(20,21,28,.05)}
+@media (min-width:861px){
+  .s,.s.r,.s.c{justify-content:center;text-align:center}
+  .s .copy,.s.c .copy{width:min(1180px,100%);display:flex;flex-direction:column;align-items:center}
+  .s .copy p{margin-left:auto;margin-right:auto;max-width:46ch}
+  .nums,.stack,.links{justify-content:center}
+  .nums b{margin:0 auto}
+  .team{width:min(640px,100%)}
+  .ask{margin-left:auto;margin-right:auto}
+  .tryhint,.reply{text-align:center}
+}
+h1,h2{font-size:clamp(46px,9vw,164px);line-height:.88;letter-spacing:-.045em}
+.s.contact h2,.team-s h2{font-size:clamp(44px,8vw,140px)}
+h1 em,h2 em{color:transparent;-webkit-text-stroke:max(1.5px,.016em) var(--ink)}
+h1 em .ch,h2 em .ch{color:transparent}
+h1,h2,h1 *,h2 *{pointer-events:none}
+@media (max-width:860px){ .s .copy{text-align:center} .nums,.stack,.links{justify-content:center} .nums b{margin:0 auto} .s .copy p{margin-left:auto;margin-right:auto} }
+
 @media (max-width:860px){
   .nav a.l{display:none}
   .s{min-height:110vh;align-items:flex-end;padding:56vh 22px 10vh}
@@ -166,6 +223,58 @@ main{pointer-events:none}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div class="jload" id="jload" role="status" aria-live="polite" aria-label="Loading Rahul Ghosh's apps">
+  <div class="stage"><div class="sh"></div><div class="ico"><i></i><i></i><i></i><i></i><b class="badge" id="jbadge">1</b></div><div class="pct" id="jpct">0%</div></div>
+</div>
+<script>
+/* loader: runs before anything else so it shows at once */
+(function(){
+  var L = document.getElementById('jload'), ico = L.querySelector('.ico'), badge = document.getElementById('jbadge'), pctEl = document.getElementById('jpct');
+  var RMq = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('loading');
+  // one colour per app, same as the sections: billing, receiving, chat, player, shop
+  var APPS = [['#5B7BFF','#E4EAFF'],['#21B57E','#DDF4EA'],['#7166FF','#E9E7FF'],['#FF6A5A','#FFE6E0'],['#E0A043','#F7EBD9']];
+  var k = 0, shown = 0, target = 12, t0 = performance.now(), leaving = false;
+  function paint(i){ ico.style.setProperty('--c', APPS[i][0]); L.style.backgroundColor = APPS[i][1]; }
+  ico.addEventListener('animationiteration', function(){ if(leaving) return; k = (k+1) % APPS.length; paint(k); if(ready() && shown > 98) finish(); });
+  document.fonts && document.fonts.ready.then(function(){ target = Math.max(target, 55); });
+  function ready(){ return window.__jelly && window.__jelly.ready; }
+  (function tick(){
+    if(leaving) return;
+    if(ready()) target = 100; else target = Math.min(92, target + .12);   // creep while the 3D scene downloads
+    shown += (target - shown) * .06;
+    var v = Math.min(100, Math.round(shown));
+    pctEl.textContent = v + '%';
+    var n = Math.max(1, Math.min(5, Math.ceil(v / 20)));
+    if(String(n) !== badge.textContent){ badge.textContent = n; badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop'); }
+    if(RMq && ready() && v >= 99) finish();
+    requestAnimationFrame(tick);
+  })();
+  setTimeout(function(){ if(!leaving) finish(true); }, 12000);   // never trap the page if the 3D scene fails to load
+  function finish(force){
+    if(leaving) return; leaving = true;
+    // back to the hero's colours, then grow into the real 3D icon behind the headline
+    ico.style.setProperty('--c', '#4F5BFF'); L.style.backgroundColor = '#EEF0F7'; pctEl.style.opacity = 0;
+    var rect = !force && window.__jelly && window.__jelly.iconRect && window.__jelly.iconRect();
+    var done = function(){ L.classList.add('out'); document.documentElement.classList.remove('loading'); window.__jelly && window.__jelly.heroDrop && window.__jelly.heroDrop();
+      setTimeout(function(){ L.remove(); }, 650); };
+    if(!rect || RMq || !ico.animate){ ico.style.animation = 'none'; done(); return; }
+    ico.style.animation = 'none'; ico.style.transform = 'none'; L.querySelector('.sh').style.opacity = 0;
+    var r = ico.getBoundingClientRect();   // its natural box, not the squashed one
+    var dx = rect.x - (r.left + r.width/2), dy = rect.y - (r.top + r.height/2), sc = rect.size / r.width;
+    ico.style.transformOrigin = '50% 50%';
+    var a = ico.animate([
+      {transform:'translate(0,0) scale(1.22,.8)'},
+      {transform:'translate(0,-10px) scale(.86,1.16)', offset:.18},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+(sc*1.12)+','+(sc*.9)+')', offset:.62},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+(sc*.95)+','+(sc*1.05)+')', offset:.82},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+sc+','+sc+')'}
+    ], {duration:900, easing:'cubic-bezier(.3,.7,.3,1)', fill:'forwards'});
+    setTimeout(function(){ L.style.backgroundColor = 'transparent'; }, 380);   // the page shows through as it grows
+    a.onfinish = done;
+  }
+})();
+</script>
 <script>document.documentElement.classList.add('js')</script>
 <canvas id="gl" aria-hidden="true"></canvas>
 <nav class="nav"><span class="bead"></span><b>Rahul Ghosh</b><a class="l" data-sec="1" href="#billing">Work</a><a class="l" data-sec="6" href="#team">How I work</a><a class="l" data-sec="7" href="#contact">Contact</a><a class="cta" href="mailto:rahulghosh.dev@gmail.com">Email me</a></nav>
@@ -198,11 +307,11 @@ main{pointer-events:none}
   <section class="s" data-f="2" id="receiving">
     <div class="copy">
       <div class="kick">Mile9 · Retail app</div>
-      <h2>Then <em>a barcode.</em></h2>
-      <p>The Flutter app shop staff use when a delivery arrives: <strong>scan the stock in</strong>, edit products, set units and settle the invoice.</p>
+      <h2>Then <em>a whole shop.</em></h2>
+      <p>The Flutter point-of-sale app shops run their day on: <strong>bill at the counter, even offline</strong>, add products and stock, keep customers and suppliers, receive deliveries, and track orders and expenses. I built most of its products, billing, receiving and customer screens.</p>
       <ul class="nums"><li><b>600+</b><span>users</span></li><li><b>200+</b><span>shops</span></li><li><b>15+</b><span>CRUD workflows</span></li></ul>
       <div class="stack">Flutter · Dart · GraphQL</div>
-      <div class="note">Private product, so there's no link. Ask me about it.</div>
+      <div class="links"><a class="btn" href="https://play.google.com/store/apps/details?id=io.m9.retail_shop&amp;hl=en_IN" target="_blank" rel="noopener">Play Store ↗</a></div>
     </div>
   </section>
 
@@ -272,6 +381,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// two ways to bring the stats in: count up with the scroll (default) or ?nums=fly, where each digit jumps out of the jelly model
+const FLY = !RM && new URLSearchParams(location.search).get('nums') === 'fly';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const cl = (v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 const easeIO = t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -445,8 +556,17 @@ const beads = [0,1,2].map(k=>{ const m = mesh(new THREE.SphereGeometry(.12,24,16
 const drops = [];
 
 /* where the object sits per section */
-const SIDE = [ 1.9, -2.05, 2.05, -2.05, 2.05, -2.05, 2.1, -2.05 ];
-const SC = [ 1, 1, 1, 1, 1, 1, .92, 1 ];
+// desktop: the model sits behind the current section's headline and scrolls with it
+let headY = 0;
+const heads = $$('.s').map(sec=>sec.querySelector('h1,h2'));
+function headWorldY(sec){
+  const h = heads[sec]; if(!h) return 0;
+  const r = h.getBoundingClientRect(), cy = r.top + r.height/2;
+  const half = Math.tan(camera.fov*Math.PI/360) * camera.position.z;     // half the visible height at the model's depth
+  return cl((.5 - cy/innerHeight) * 2 * half, -half*.75, half*.75);
+}
+const SIDE = [0,0,0,0,0,0,0,0];
+const SC = [1.05,1.05,1.1,1.0,1.0,1.05,.78,1.05];
 
 /* ---------- sections, pointer, size ---------- */
 const secs = $$('.s');
@@ -587,7 +707,14 @@ function stepLetters(){
 
 /* copy reveal (letters drop in with a bounce) */
 $$('.s').forEach(s=>[...s.querySelectorAll('.copy>*')].forEach((el,i)=>el.style.setProperty('--i',i)));
-const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); if(!RM){ dropIn(e.target); countUp(e.target); } io.unobserve(e.target); } }), {threshold:.25});
+// loader hand-off: where the 3D icon sits on screen (centre and width in px), and the hero letter drop
+const J3 = window.__jelly = { ready:false, frames:0,
+  iconRect(){ const r = canvas.getBoundingClientRect(), c = rig.position.clone().project(camera),
+      e = rig.position.clone().add(new THREE.Vector3(1.1*rig.scale.x, 0, 0)).project(camera);
+    const px = v=>({x: r.left + (v.x+1)/2*r.width, y: r.top + (1-v.y)/2*r.height}); const a = px(c), b = px(e);
+    return {x:a.x, y:a.y, size:2*Math.abs(b.x-a.x)}; },
+  heroDrop(){ if(!RM) dropIn(secs[0]); } };
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); if(!RM) dropIn(e.target); io.unobserve(e.target); } }), {threshold:.25});
 secs.forEach(s=>io.observe(s));
 
 /* ---------- jelly buttons: boing on release ---------- */
@@ -640,43 +767,128 @@ $$('.ask').forEach(f=>{ const J = makeJelly(f, {amp:.35, noPress:true}); if(!J) 
   f.querySelector('input').addEventListener('input', ()=>{ J.vsx += .025; J.vsy -= .02; J.vsk += (Math.random()-.5)*1.2; }); });
 
 
-/* ---------- numbers count up and land like jelly; tech stacks become jelly chips ---------- */
+/* ---------- numbers count up as you scroll to them and land like jelly; tech stacks become jelly chips ---------- */
 const nums = [];
 const SCR = '0123456789ABCDEFGHJKLMNPRSTUVWXYZ#%&';
 $$('.nums b').forEach(b=>{
   const txt = b.textContent.trim(), m = txt.match(/^([\d,]+)(\D*)$/);
   const N = {b, txt, num: m ? +m[1].replace(/,/g,'') : null, comma: m ? m[1].includes(',') : false, suf: m ? m[2] : '',
-    s:1, vs:0, ss:1, vss:0, run:null, sec: b.closest('.s')};
+    s:1, vs:0, ss:1, vss:0, p:0, pd:-1, k:0, vk:0, tk:0, ls:1, vls:0, lk:0, vlk:0, sec: b.closest('.s')};
   b.innerHTML = `<span class="sr">${txt}</span><span aria-hidden="true" class="v">${txt}</span>` + (N.suf ? `<span aria-hidden="true" class="suf">${N.suf}</span>` : '');
   if(N.suf) b.querySelector('.v').textContent = m[1];
   N.v = b.querySelector('.v'); N.sufEl = b.querySelector('.suf');
   b.style.minWidth = b.offsetWidth ? b.offsetWidth + 'px' : '';
   nums.push(N);
   if(RM) return;
-  b.closest('li').addEventListener('pointerenter', ()=>{ if(!N.run) start(N, 650); else N.vs -= .08; });
+  // hover: the stat is a little block of jelly. The number squashes and wobbles and leans toward the
+  // pointer; the label under it gets the wobble a beat later, like the soft layer underneath.
+  const li = b.closest('li'); N.lab = li.querySelector(':scope>span');
+  const dxOf = e=>{ const r = li.getBoundingClientRect(); return cl((e.clientX-(r.left+r.width/2))/(r.width/2), -1, 1); };
+  li.addEventListener('pointerenter', e=>{ N.vs -= .13; N.vk += -dxOf(e)*2.5; setTimeout(()=>{ N.vls -= .11; }, 90); });
+  li.addEventListener('pointermove', e=>{ N.tk = -dxOf(e)*5; });
+  li.addEventListener('pointerleave', ()=>{ N.tk = 0; N.vs += .08; N.vls += .06; });
 });
 const fmt = (N,v)=> N.comma ? Math.round(v).toLocaleString('en-US') : String(Math.round(v));
-function start(N, dur){ N.run = {t0: performance.now(), dur}; N.vs += .12; if(N.sufEl){ N.ss = 0; N.vss = 0; } }
-function countUp(sec){ nums.forEach((N,i)=>{ if(N.sec!==sec) return; const k = nums.filter(o=>o.sec===sec).indexOf(N);
-  if(N.num!==null) N.v.textContent = fmt(N,0); else N.v.textContent = N.txt.replace(/\S/g,'·');
-  if(N.sufEl) N.ss = 0;
-  setTimeout(()=>start(N, 1300 + k*180), 250 + k*120); }); }
+// scroll-linked: each stat's progress runs 0 -> 1 while its row scrolls from the bottom of the screen
+// up to where it sits when the section is in place, so the numbers climb (and fall) with the scroll.
+function measureNums(){
+  const H = innerHeight;
+  $$('.nums').forEach(ul=>{
+    const sec = ul.closest('.s'), top = ul.getBoundingClientRect().top, off = top - sec.getBoundingClientRect().top;
+    const end = innerWidth <= 860 ? H*.6 : Math.min(off, H*.85), start = H*.98, items = nums.filter(N=>N.sec===sec);
+    items.forEach((N,k)=>{ const raw = (start - top)/Math.max(1, start - end); N.p = cl(raw*1.15 - k*.07); });
+  });
+}
+if(!RM && !FLY){ addEventListener('scroll', measureNums, {passive:true}); addEventListener('resize', measureNums); measureNums();
+  nums.forEach(N=>{ N.ss = 0; }); }
+
+/* ?nums=fly: each character of a stat jumps out of the jelly model and bounces over to its place */
+const flyers = [];
+const flyRows = new Map();   // .nums row -> launched?
+function splitChars(N){ N.v.innerHTML = [...N.v.textContent].map(c=>`<span class="dc">${c}</span>`).join(''); N.dcs = [...N.v.querySelectorAll('.dc')]; }
+function hideRow(sec){ nums.forEach(N=>{ if(N.sec!==sec) return; N.dcs.forEach(d=>d.style.opacity = 0); N.sufOn = false; N.ss = 0; N.vss = 0; }); }
+function modelOnScreen(){
+  const v = rig.position.clone().project(camera), r = canvas.getBoundingClientRect();
+  return {x: r.left + (v.x+1)/2*r.width, y: r.top + (1-v.y)/2*r.height};
+}
+function launchRow(sec){
+  const now = performance.now(); let n = 0;
+  nums.forEach(N=>{ if(N.sec!==sec) return;
+    const cs = getComputedStyle(N.b);
+    N.dcs.forEach((d,i)=>{
+      const el = document.createElement('span'); el.className = 'flyer'; el.textContent = d.textContent;
+      el.style.font = cs.font; el.style.letterSpacing = cs.letterSpacing;
+      document.body.appendChild(el);
+      const last = i === N.dcs.length-1;
+      flyers.push({el, d, N, last, ox: (Math.random()-.5)*50, oy: (Math.random()-.5)*50, t0: now + n*55, dur: 1150 + Math.random()*200,
+        spin: (Math.random()-.5)*540, hop: 1 + Math.random()*.3});
+      n++;
+    });
+  });
+}
+if(FLY){
+  nums.forEach(splitChars);
+  $$('.nums').forEach(ul=>{ flyRows.set(ul, false); hideRow(ul.closest('.s')); });
+  const checkFly = ()=>{ const H = innerHeight;
+    flyRows.forEach((done, ul)=>{ const top = ul.getBoundingClientRect().top, sec = ul.closest('.s');
+      if(!done && top < H*.8 && top > -40){ flyRows.set(ul, true); launchRow(sec); }
+      else if(done && (top > H*1.05 || top < -H*.9) && !flyers.some(f=>f.N.sec===sec)){ flyRows.set(ul, false); hideRow(sec); } });  // reset when it leaves, so it plays again
+  };
+  addEventListener('scroll', checkFly, {passive:true}); setTimeout(checkFly, 600);
+}
+// three hops that get smaller, like the pieces that come off the model: [share of the time, height in px]
+const HOPS = [[.52, 170], [.3, 55], [.18, 18]];
+function stepFlyers(now){
+  if(!flyers.length) return;
+  const o = modelOnScreen();   // they leave from wherever the model is right now
+  for(let i = flyers.length-1; i >= 0; i--){
+    const F = flyers[i], t = (now - F.t0)/F.dur;
+    if(t < 0){ F.el.style.opacity = 0; continue; }
+    const r = F.d.getBoundingClientRect();
+    if(t >= 1){
+      F.el.remove(); flyers.splice(i,1); F.d.style.opacity = 1;
+      F.N.vs -= .07; if(F.last){ F.N.sufOn = true; F.N.vss += .2; }
+      continue;
+    }
+    // where it is along the way, with a bouncing hop on top
+    const e = 1 - Math.pow(1-t, 1.6);
+    let a = 0, h = 0, sq = 0, k = 0;
+    for(const [len, ht] of HOPS){ if(t <= a + len || k === HOPS.length-1){ const u = cl((t - a)/len); h = 4*u*(1-u)*ht*F.hop;
+        sq = u < .18 ? (1 - u/.18) : (u > .9 ? (u-.9)/.1*.6 : 0); break; } a += len; k++; }   // squash at each landing
+    if(k === 0) sq = Math.max(0, sq - 1);   // no squash on the way out of the model
+    const x = lerp(o.x + F.ox, r.left, e), y = lerp(o.y + F.oy, r.top, e) - h;
+    const amp = .32 * Math.pow(.55, k);
+    const scx = 1 + sq*amp, scy = 1 - sq*amp;
+    const rot = F.spin * Math.pow(1-t, 2.2);
+    const grow = cl(t/.12);   // pops out of the jelly small, then full size
+    F.el.style.opacity = 1;
+    F.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${(scx*grow).toFixed(3)},${(scy*grow).toFixed(3)})`;
+  }
+}
 function stepNums(now){
   for(const N of nums){
     let target = 1;
-    if(N.run){
-      const t = cl((now - N.run.t0)/N.run.dur), e = 1 - Math.pow(1-t, 3);
-      if(N.num!==null) N.v.textContent = fmt(N, N.num*e);
-      else N.v.textContent = [...N.txt].map((c,i)=> i < Math.floor(t*N.txt.length*1.15) || c==='/' ? c : SCR[(Math.random()*SCR.length)|0]).join('');
-      target = 1.07;                                   // stretches tall while it climbs
-      if(t>=1){ N.v.textContent = N.num!==null ? fmt(N,N.num) : N.txt; N.run = null; N.vs -= .2; target = 1; // lands with a splat
-        if(N.sufEl){ N.ss = .2; N.vss = .25; } }
+    if(!RM && !FLY && Math.abs(N.p - N.pd) > .0005){
+      const prev = N.pd < 0 ? 0 : N.pd; N.pd = N.pd < 0 ? N.p : lerp(N.pd, N.p, .14);
+      if(Math.abs(N.p - N.pd) < .002) N.pd = N.p;
+      const e = 1 - Math.pow(1 - N.pd, 2);
+      const t = N.num!==null ? fmt(N, N.num*e)
+        : [...N.txt].map((c,i)=> i < Math.floor(N.pd*N.txt.length) || c==='/' ? c : SCR[(Math.random()*SCR.length)|0]).join('');
+      if(N.v.textContent !== t) N.v.textContent = t;
+      target = 1 + Math.min(.08, Math.abs(N.pd - prev)*6);           // stretches tall while it climbs
+      if(prev < 1 && N.pd >= 1){ N.vs -= .2; if(N.sufEl) N.vss += .25; }   // lands with a splat, the + pops
     }
+    if(!RM && N.sufEl){ const want = (FLY ? N.sufOn : N.pd >= 1) ? 1 : 0; N.vss += (want - N.ss)*.2; N.vss *= .72; N.ss += N.vss; }
     N.vs += (target - N.s)*.2; N.vs *= .76; N.s += N.vs;
-    if(N.sufEl){ N.vss += (1 - N.ss)*.2; N.vss *= .72; N.ss += N.vss; }
-    const rest = !N.run && Math.abs(N.s-1)<.001 && Math.abs(N.vs)<.001;
-    if(rest){ if(N.b.style.transform){ N.s=1; N.vs=0; N.b.style.transform=''; } }
-    else N.b.style.transform = `scale(${(2-N.s).toFixed(4)},${N.s.toFixed(4)})`;
+    N.vk += (N.tk - N.k)*.15; N.vk *= .76; N.k += N.vk;                          // lean toward the pointer
+    N.vls += (1 - N.ls)*.2; N.vls *= .74; N.ls += N.vls;                          // label wobbles a beat later
+    N.vlk += (N.k*.6 - N.lk)*.12; N.vlk *= .78; N.lk += N.vlk;                    // and follows the lean with a lag
+    const rest = target===1 && Math.abs(N.s-1)<.001 && Math.abs(N.vs)<.001 && Math.abs(N.k)<.01 && Math.abs(N.vk)<.01 && N.tk===0;
+    if(rest){ if(N.b.style.transform){ N.s=1; N.vs=0; N.k=0; N.vk=0; N.b.style.transform=''; } }
+    else N.b.style.transform = `skewX(${N.k.toFixed(2)}deg) scale(${(2-N.s).toFixed(4)},${N.s.toFixed(4)})`;
+    if(N.lab){ const lr = Math.abs(N.ls-1)<.001 && Math.abs(N.vls)<.001 && Math.abs(N.lk)<.01 && Math.abs(N.vlk)<.01;
+      if(lr){ if(N.lab.style.transform){ N.ls=1; N.vls=0; N.lk=0; N.vlk=0; N.lab.style.transform=''; } }
+      else N.lab.style.transform = `skewX(${N.lk.toFixed(2)}deg) scale(${(2-N.ls).toFixed(4)},${N.ls.toFixed(4)})`; }
     if(N.sufEl){ const r = Math.abs(N.ss-1)<.001 && Math.abs(N.vss)<.001;
       if(r){ if(N.sufEl.style.transform){ N.ss=1; N.vss=0; N.sufEl.style.transform=''; } }
       else N.sufEl.style.transform = `scale(${Math.max(0,N.ss).toFixed(3)}) rotate(${((1-N.ss)*-30).toFixed(1)}deg)`; }
@@ -749,14 +961,15 @@ stillBtn.addEventListener('click', ()=>{ still = !still; stillBtn.setAttribute('
 /* ---------- loop ---------- */
 const bgT = new THREE.Color(), cT = new THREE.Color(), accent = new THREE.Color(PAL[0].c);
 /* tab icon: a small jelly app icon in the colour of the section you're on */
-const favEl = $('#fav'); let favAt = -1;
-function setFav(c){
+const favEl = $('#fav'); let favAt = -1, favT0 = -1, favLast = 0;
+function setFav(c, k=0){
+  const sx = (1+k).toFixed(3), sy = (1-k).toFixed(3);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>`
     + `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".72"/><stop offset=".55" stop-color="${c}"/></linearGradient>`
     + `<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`
-    + `<rect x="4" y="4" width="56" height="56" rx="18" fill="${c}"/><rect x="4" y="4" width="56" height="56" rx="18" fill="url(#g)"/>`
+    + `<g transform="translate(32 60) scale(${sx} ${sy}) translate(-32 -60)"><rect x="4" y="4" width="56" height="56" rx="18" fill="${c}"/><rect x="4" y="4" width="56" height="56" rx="18" fill="url(#g)"/>`
     + `<rect x="15" y="8" width="34" height="15" rx="7.5" fill="url(#h)"/>`
-    + `<circle cx="32" cy="36" r="9" fill="#fff" fill-opacity=".92"/></svg>`;
+    + `<circle cx="32" cy="36" r="9" fill="#fff" fill-opacity=".92"/></g></svg>`;
   favEl.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
 let T = 0, last = performance.now(), lastY = scrollY, sx = SIDE[0], s0 = 1, lastSec = -1;
@@ -775,7 +988,11 @@ function frame(now){
 
   // colours follow whatever the object is turning into
   const tf = mo ? mo.b : shown;
-  if(tf !== favAt){ favAt = tf; setFav(PAL[tf].c); }
+  // tab icon: the colour slides over and the icon squashes and wobbles like jelly (about 1s)
+  if(tf !== favAt){ const first = favAt < 0; favAt = tf; if(first || RM){ setFav(PAL[tf].c); } else favT0 = performance.now(); }
+  if(favT0 >= 0){ const now = performance.now(), p = (now - favT0)/1000;
+    if(p >= 1){ favT0 = -1; setFav(PAL[tf].c); }
+    else if(now - favLast > 50){ favLast = now; setFav('#'+accent.getHexString(), .2*Math.sin(p*Math.PI*3.5)*Math.pow(1-p, 1.6)); } }
   bgT.set(PAL[tf].bg); cT.set(PAL[tf].c); scene.background.lerp(bgT, .06); accent.lerp(cT, .06);
   document.documentElement.style.setProperty('--c', '#'+accent.getHexString());
   document.documentElement.style.setProperty('--bg', '#'+scene.background.getHexString());
@@ -794,7 +1011,9 @@ function frame(now){
 
   // placement eases toward the section's side
   sx = lerp(sx, mobile ? 0 : SIDE[sec], .055); s0 = lerp(s0, (mobile?.62:1) * SC[sec], .06);
-  const sy = mobile ? 1.25 : 0, bob = still ? 0 : Math.sin(T*1.1)*.08;
+  const hT = mobile ? 1.25 : headWorldY(sec); headY = lerp(headY, hT, .12);
+  J3.settled = Math.abs(headY - hT) < .01 && Math.abs(s0 - (mobile?.62:1)*SC[sec]) < .006;
+  const sy = headY, bob = still ? 0 : Math.sin(T*1.1)*.08;
   rig.position.set(sx, sy + bob, 0); rig.scale.setScalar(s0);
   shadow.position.set(sx, sy - 1.5*s0, -.6); shadow.scale.setScalar(s0*(1 - bob*.6));
 
@@ -838,8 +1057,9 @@ function frame(now){
     d.m.scale.set(s*(1+d.squash*.12), s*(1-d.squash*.15), s);
   }
 
-  stepLetters(); stepJelly(); stepNums(performance.now());
+  stepLetters(); stepJelly(); stepNums(performance.now()); if(FLY) stepFlyers(performance.now());
   renderer.render(scene, camera);
+  if(!J3.ready && ++J3.frames > 20 && J3.settled) J3.ready = true;   // drawn, and the icon has settled behind the headline
   requestAnimationFrame(frame);
 }
 function resetTeam(G){ if(G.userData.kids) G.userData.kids.forEach(kid=>{ kid.position.copy(kid.userData.home); kid.scale.setScalar(1); }); }

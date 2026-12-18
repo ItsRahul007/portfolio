@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rahul Ghosh — React, React Native &amp; Flutter developer</title>
-<meta name="description" content="Rahul Ghosh builds production React, React Native and Flutter apps: healthcare billing across 500+ clinics, retail receiving for 200+ shops, and real-time messaging. Open each app and try it.">
+<meta name="description" content="Rahul Ghosh builds production React, React Native and Flutter apps: healthcare billing across 500+ clinics, a retail point-of-sale app for 200+ shops, and real-time messaging. Open each app and try it.">
 <meta name="theme-color" content="#0B0C0F">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1187,7 +1187,7 @@ APPS.recvSoft=(scr)=>{
       <div class="sb-view" data-v="2"><div class="sf-card sb-fill"><div class="sb-head"><h6>How each product is counted</h6></div><div class="rs-units"></div></div></div>
       <div class="sb-view" data-v="3"><div class="sf-card sb-fill rs-invc"><div class="sb-head"><h6>Supplier invoice · City Wholesale</h6><span class="sb-pill rs-ist">Open</span></div><div class="rs-ilines"></div>
         <div class="rs-sum"><div><span>Subtotal</span><span class="rs-sub"></span></div><div><span>GST 5%</span><span class="rs-gst"></span></div><div class="rs-tot"><span>Total</span><span class="rs-total"></span></div></div><button class="sf-btn rs-settle">Settle invoice</button></div></div>
-    </div><div class="sf-snack">Delivery received. Invoice is ready to settle.</div><div class="sf-note">Illustration with sample data · the real product is private</div></div>`);
+    </div><div class="sf-snack">Delivery received. Invoice is ready to settle.</div><div class="sf-note">Illustration with sample data · the real app is on the Play Store</div></div>`);
   scr.appendChild(a);
   /* tabs */
   $$('.rs-tabs button',a).forEach(b=>b.onclick=()=>{ $$('.rs-tabs button',a).forEach(x=>x.classList.toggle('on',x===b)); $$('.sb-view',a).forEach(x=>x.classList.toggle('on',x.dataset.v===b.dataset.v)); $('.sf-fab',a).style.display=b.dataset.v==='0'?'':'none'; if(b.dataset.v==='3') drawInv(); if(b.dataset.v==='1') drawProds(); });
@@ -1227,7 +1227,7 @@ const GH='https://github.com/ItsRahul007/';
 const P=[
  {app:'billSoft',soft:1,w:820,h:520,c:'#6F8BFF',kick:'Mile9 · Healthcare platform',name:'Billing',line:'Front-desk billing, admin, users and reports for a platform that has served 10,000+ patients across 500+ centres.',nums:[['10,000+','patients'],['500+','centres'],['50+','GraphQL ops']],stack:'React · TypeScript · Material UI · GraphQL',links:[],hint:'Bill a patient, then try Admin panel, Users and Reports.',also:'Also built its admin panel, user management and reports.',
   lift:'.sf-rail,.sf-card,.sf-top>*,.sf-row,.sf-line,.sf-btn,.sf-check,.sf-chip,.sf-row .dot',tags:[['Layout','React + Material UI'],['Data','50+ GraphQL operations'],['Actions','React Hook Form']]},
- {app:'recvSoft',soft:1,w:680,h:460,c:'#2BC48A',kick:'Mile9 · Retail app',name:'Receiving',line:'The Flutter app shop staff use when a delivery arrives: receive stock, edit products, set units and settle the invoice.',nums:[['600+','users'],['200+','shops'],['15+','CRUD workflows']],stack:'Flutter · Dart · GraphQL',links:[],hint:'Scan the delivery, then check Products, Units and Invoice.',also:'Also built cart, product editing, units and invoice screens.',
+ {app:'recvSoft',soft:1,w:680,h:460,c:'#2BC48A',kick:'Mile9 · Retail app',name:'Retail POS',line:'The Flutter point-of-sale app shops run their day on: billing at the counter (even offline), products and stock, customers, suppliers, deliveries, orders and expenses.',nums:[['600+','users'],['200+','shops'],['15+','CRUD workflows']],stack:'Flutter · Dart · GraphQL',links:[['Play Store','https://play.google.com/store/apps/details?id=io.m9.retail_shop&hl=en_IN']],softLine:'The screens here are an illustration of the flow. The real app is on the Play Store.',hint:'Scan the delivery, then check Products, Units and Invoice.',also:'I built most of its products, billing, receiving and customer screens. The window shows one flow: receiving a delivery.',
   lift:'.sf-bar,.sf-scan,.sf-it,.sf-fab,.sf-chip,.sf-it .n,.sf-snack,.sf-it .pb',tags:[['Screens','Flutter'],['Stock','GraphQL'],['Scan flow','15+ CRUD workflows']]},
  {app:'chat',w:320,h:640,c:'#7C79FF',kick:'Personal · Messaging',name:'Chat Karo',line:'Group threads, audio and video calls, stories, read receipts and live presence.',nums:[['10+','screens'],['20+','real-time events'],['A/V','calls']],stack:'React Native · Supabase · Socket.io',links:[['Frontend',GH+'chat_karo_react_native'],['Backend',GH+'chat_karo_backend']],hint:'Send a message and watch the receipts.',
   lift:'.hd,.msgs,.sugg,.compose,.hd .av,.compose button,.sugg button',tags:[['Screens','React Native'],['Messages','Socket.io · 20+ events'],['Auth & files','Supabase']]},
@@ -1240,7 +1240,7 @@ function surface(p){
   const s=h(`<div class="surf" style="width:${p.w}px;height:${p.h}px;--c:${p.c}"></div>`);
   APPS[p.app](s,false); return s;
 }
-const copyHTML=(p,extra='')=>`<div class="copy"><div class="kick"><i></i>${p.kick}</div><h3>${p.name}</h3><p>${p.line}</p><ul class="nums">${p.nums.map(([b,s])=>`<li><b>${b}</b><span>${s}</span></li>`).join('')}</ul><div class="stack">${p.stack}</div>${p.also?`<div class="stack">${p.also}</div>`:''}${p.soft?'<div class="stack">The product is private, so the app here is an illustration of the flow.</div>':''}<div class="links">${extra}${p.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div></div>`;
+const copyHTML=(p,extra='')=>`<div class="copy"><div class="kick"><i></i>${p.kick}</div><h3>${p.name}</h3><p>${p.line}</p><ul class="nums">${p.nums.map(([b,s])=>`<li><b>${b}</b><span>${s}</span></li>`).join('')}</ul><div class="stack">${p.stack}</div>${p.also?`<div class="stack">${p.also}</div>`:''}${p.soft?`<div class="stack">${p.softLine||'The product is private, so the app here is an illustration of the flow.'}</div>`:''}<div class="links">${extra}${p.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div></div>`;
 
 /* ---------- mode: fragments ---------- */
 const vsp=(k,z)=>`<span style="display:block;flex:none;width:${z}px;height:${z}px">${VI[k]}</span>`;
