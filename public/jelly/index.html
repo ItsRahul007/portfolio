@@ -107,7 +107,7 @@ main{pointer-events:none}
 .nav .bead::after{content:"";position:absolute;left:18%;right:18%;top:3px;height:32%;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))}
 .nav .bead.jig{animation:beadJelly .6s cubic-bezier(.3,1.4,.5,1)}
 @keyframes beadJelly{0%{transform:scale(1.22,.8)}35%{transform:scale(.9,1.1)}60%{transform:scale(1.05,.96)}82%{transform:scale(.99,1.01)}100%{transform:none}}
-.nav a.l{transition:color .25s}
+.nav a.l{transition:color .25s;transform-origin:50% 60%}
 .nav a.l:hover{background:none}
 .nav a.l.lit{color:#fff}
 /* jelly letters */
@@ -206,8 +206,9 @@ main{pointer-events:none}
 }
 h1,h2{font-size:clamp(46px,9vw,164px);line-height:.88;letter-spacing:-.045em}
 .s.contact h2,.team-s h2{font-size:clamp(44px,8vw,140px)}
-h1 em,h2 em{color:transparent;-webkit-text-stroke:max(1.5px,.016em) var(--ink)}
-h1 em .ch,h2 em .ch{color:transparent}
+/* headline colour (option A): near-black tinted with the section colour, the emphasised words filled in it */
+h1,h2{color:color-mix(in srgb,var(--c) 38%,#14151C)}
+h1 em,h2 em{color:var(--c);text-shadow:0 1px 0 rgba(255,255,255,.35);transition:none}
 h1,h2,h1 *,h2 *{pointer-events:none}
 @media (max-width:860px){ .s .copy{text-align:center} .nums,.stack,.links{justify-content:center} .nums b{margin:0 auto} .s .copy p{margin-left:auto;margin-right:auto} }
 
@@ -437,6 +438,7 @@ function blobCovers(x, y){   // screen px
   return Math.hypot(dx, dy) < u.rad.value*(1 + u.wob.value*n);
 }
 const SPREAD = 1150;
+const SPREAD_DELAY = 380;   // the jelly moves first, then the colour bursts out of it
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 100); camera.position.set(0, 0, 10);
@@ -606,7 +608,12 @@ const SC = [1.05,1.05,1.1,1.0,1.0,1.05,.78,1.05];
 
 /* ---------- sections, pointer, size ---------- */
 const secs = $$('.s');
-function currentSection(){ const mid = innerHeight*.55; let k = 0; secs.forEach((s,i)=>{ if(s.getBoundingClientRect().top <= mid) k = i; }); return k; }
+// a section takes over once its headline reaches the middle of the screen (desktop);
+// on phones the headline sits low in the section, so the section's own top decides there
+function currentSection(){ const H = innerHeight; let k = 0;
+  secs.forEach((s,i)=>{ const h = heads[i], top = (!mobile && h) ? h.getBoundingClientRect().top : s.getBoundingClientRect().top + (mobile ? 0 : H*.2);
+    if(top <= H*(mobile ? .55 : .5)) k = i; });
+  return k; }
 let px=0, py=0, tx=0, ty=0;
 addEventListener('pointermove', e=>{ tx = e.clientX/innerWidth - .5; ty = e.clientY/innerHeight - .5; }, {passive:true});
 let mobile = false;
@@ -764,16 +771,21 @@ document.addEventListener('animationend', e=>{ if(e.animationName==='boing') e.t
 const jellies = [];
 function makeJelly(el, o={}){
   if(RM) return null;
-  el.classList.add('jl');
-  const J = {el, x:0,vx:0, y:0,vy:0, sx:0,vsx:0, sy:0,vsy:0, sk:0,vsk:0, tx:0,ty:0,tsx:0,tsy:0,tsk:0, hov:false, press:null, amp:o.amp||1, noPress:!!o.noPress};
+  // o.on: elements whose pointer drives this jelly (default: itself); o.gate(src): only react while true;
+  // o.bare: no jl/hov classes; o.mirror(): another element that copies the jelly's transform
+  if(!o.bare) el.classList.add('jl');
+  const J = {el, x:0,vx:0, y:0,vy:0, sx:0,vsx:0, sy:0,vsy:0, sk:0,vsk:0, tx:0,ty:0,tsx:0,tsy:0,tsk:0, hov:false, press:null, amp:o.amp||1, noPress:!!o.noPress, mirror:o.mirror||null, mirEl:null};
+  const srcs = o.on || [el], gate = o.gate || (()=>true), hc = o.bare ? ()=>{} : (on)=>el.classList.toggle('hov', on);
   jellies.push(J);
   const local = e=>{ const r = el.getBoundingClientRect(); return {r, dx:cl((e.clientX-(r.left+r.width/2))/(r.width/2),-1.4,1.4), dy:cl((e.clientY-(r.top+r.height/2))/(r.height/2),-1.4,1.4)}; };
-  el.addEventListener('pointerenter', e=>{ J.hov = true; el.classList.add('hov'); const {dx} = local(e); J.vsk += -dx*3.2*J.amp; J.vsx += .05*J.amp; J.vsy -= .03*J.amp; });
-  el.addEventListener('pointerleave', ()=>{ J.hov = false; el.classList.remove('hov'); if(!J.press){ J.tx=J.ty=J.tsx=J.tsy=J.tsk=0; J.vsk += J.x*.35; } });
-  el.addEventListener('pointermove', e=>{ const {r,dx,dy} = local(e);
+  srcs.forEach(src=>{
+  src.addEventListener('pointerenter', e=>{ if(!gate(src)) return; J.hov = true; hc(true); const {dx} = local(e); J.vsk += -dx*3.2*J.amp; J.vsx += .05*J.amp; J.vsy -= .03*J.amp; });
+  src.addEventListener('pointerleave', ()=>{ if(!J.hov) return; J.hov = false; hc(false); if(!J.press){ J.tx=J.ty=J.tsx=J.tsy=J.tsk=0; J.vsk += J.x*.35; } });
+  src.addEventListener('pointermove', e=>{ if(!gate(src)) return; if(!J.hov){ J.hov = true; hc(true); } const {r,dx,dy} = local(e);
     el.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100).toFixed(1)+'%'); el.style.setProperty('--my', ((e.clientY-r.top)/r.height*100).toFixed(1)+'%');
     if(J.press) return; J.tx = dx*5*J.amp; J.ty = dy*3*J.amp; J.tsx = .035*J.amp; J.tsy = .015*J.amp; J.tsk = -dx*2*J.amp; });
-  if(!J.noPress) el.addEventListener('pointerdown', e=>{ J.press = {x:e.clientX, y:e.clientY}; J.tsx = .11*J.amp; J.tsy = -.13*J.amp; J.vsy -= .06*J.amp; });
+  if(!J.noPress) src.addEventListener('pointerdown', e=>{ if(!gate(src)) return; J.press = {x:e.clientX, y:e.clientY}; J.tsx = .11*J.amp; J.tsy = -.13*J.amp; J.vsy -= .06*J.amp; });
+  });
   return J;
 }
 // while pressed, it stretches after the pointer like taffy (up to a limit)
@@ -794,8 +806,11 @@ function stepJelly(){
     J.vsk += (J.tsk-J.sk)*.15; J.vsk *= .76; J.sk += J.vsk;
     const still = !J.hov && !J.press && Math.abs(J.x)+Math.abs(J.y) < .02 && Math.abs(J.sx)+Math.abs(J.sy) < .0008 && Math.abs(J.sk) < .01
       && Math.abs(J.vx)+Math.abs(J.vy)+Math.abs(J.vsx)+Math.abs(J.vsy)+Math.abs(J.vsk) < .002;
-    if(still){ if(J.el.style.transform){ J.x=J.y=J.sx=J.sy=J.sk=0; J.el.style.transform=''; } continue; }
+    const m = J.mirror ? J.mirror() : null;
+    if(J.mirEl && J.mirEl !== m){ J.mirEl.style.transform = ''; J.mirEl = null; }
+    if(still){ if(J.el.style.transform){ J.x=J.y=J.sx=J.sy=J.sk=0; J.el.style.transform=''; } if(J.mirEl){ J.mirEl.style.transform=''; J.mirEl = null; } continue; }
     J.el.style.transform = `translate(${J.x.toFixed(2)}px,${J.y.toFixed(2)}px) skewX(${J.sk.toFixed(2)}deg) scale(${(1+J.sx).toFixed(4)},${(1+J.sy).toFixed(4)})`;
+    if(m){ m.style.transform = J.el.style.transform; J.mirEl = m; }
   }
 }
 $$('.btn, .ask button, .nav a.cta, .knobs button').forEach(el=>makeJelly(el));
@@ -961,6 +976,8 @@ function placeBead(a){ navLinks.forEach(l=>l.classList.toggle('lit', l===a));
   bead.style.left = (r.left-nr.left)+'px'; bead.style.width = r.width+'px'; bead.style.opacity = 1;
   if(a !== beadAt && !RM){ bead.classList.remove('jig'); void bead.offsetWidth; bead.classList.add('jig'); } // wobble like jelly when it moves
   beadAt = a; }
+// hovering the active tab: its pill (and label) react like the Email button
+makeJelly(bead, {bare:true, on:navLinks, gate:l=>l===beadAt, mirror:()=>beadAt});
 navLinks.forEach(a=>{ a.addEventListener('pointerenter', ()=>{ hoverLink = a; placeBead(a); }); });
 nav.addEventListener('pointerleave', ()=>{ hoverLink = null; placeBead(activeLink()); });
 function activeLink(){ const s = currentSection(); return s===0 ? null : navLinks.find(a=>+a.dataset.sec===(s>=6?s:1)); }
@@ -1048,7 +1065,7 @@ function frame(now){
     const p = sp0 < 0 ? 1 : (performance.now() - sp0)/SPREAD;
     if(p >= .45) bgA.copy(bgB);   // interrupted late: the old spread counts as done
     bgB.set(PAL[tf].bg); bgAt = tf; bgU.sf.value.fromArray(BLOB[tf][0]); bgU.sp.value.fromArray(BLOB[tf][1]);
-    if(RM){ bgA.copy(bgB); sp0 = -1; } else sp0 = performance.now();
+    if(RM){ bgA.copy(bgB); sp0 = -1; } else sp0 = performance.now() + SPREAD_DELAY;
     document.documentElement.style.setProperty('--bg', PAL[tf].bg);
   }
   document.documentElement.style.setProperty('--c', '#'+accent.getHexString());
@@ -1118,7 +1135,7 @@ function frame(now){
     const v = rig.position.clone().project(camera), asp = camera.aspect;
     bgU.ctr.value.set(v.x, v.y); bgU.asp.value = asp; bgU.t.value = W;
     if(sp0 >= 0){
-      const p = Math.min(1, (performance.now() - sp0)/SPREAD), e = 1 - Math.pow(1-p, 3);
+      const p = Math.min(1, Math.max(0, (performance.now() - sp0)/SPREAD)), e = 1 - Math.pow(1-p, 3);
       const cx = v.x*asp/2, cy = v.y/2, far = Math.max(Math.hypot(asp/2+Math.abs(cx), .5+Math.abs(cy)), .01);
       const wob = .34 * Math.pow(1-p, 1.3);   // lumpy while small, rounding out as it fills
       bgU.wob.value = wob; bgU.rad.value = far * 1.06 * e / (1 - wob);
