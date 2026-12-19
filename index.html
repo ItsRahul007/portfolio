@@ -35,6 +35,11 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .nums{list-style:none;display:flex;gap:34px;margin-top:30px;flex-wrap:wrap}
 .nums b{display:block;font-weight:400;font-size:28px;letter-spacing:-.03em;line-height:1.1}
 .nums span{font-size:13px;color:var(--mut)}
+.nums b{width:max-content;transform-origin:50% 100%;white-space:nowrap}
+.fp .nums b{margin:0 auto}
+.nums b span{font-size:inherit;color:inherit}
+.nums b .suf{display:inline-block;transform-origin:0 90%}
+.nums .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .stack{margin-top:22px;font-size:13px;color:var(--faint)}
 .stack+.stack{margin-top:6px}
 .links{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
@@ -1361,6 +1366,52 @@ $$('[data-frags]').forEach(sec=>addFrags(sec, sec.dataset.frags==='HERO'?HERO:CO
 $$('.fp').forEach(sec=>$$('.copy>*',sec).forEach((el,i)=>el.style.setProperty('--i',i)));
 const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }),{threshold:.2});
 $$('.fp').forEach(s=>RM?s.classList.add('in'):io.observe(s));
+/* stat numbers: when a section comes into view they count 0 -> full one after another (like the jelly page),
+   stretch tall while they climb, land with a splat and the + pops in. They reset once the section is off screen. */
+const NUM_DUR=1100, NUM_GAP=120, NUM_DELAY=380;
+const nums=[];
+$$('.fp .nums b').forEach(b=>{
+  const txt=b.textContent.trim(), m=txt.match(/^([\d,]+)(\D*)$/);
+  const N={b,txt,num:m?+m[1].replace(/,/g,''):null,comma:m?m[1].includes(','):false,suf:m?m[2]:'',
+    sec:b.closest('.fp'),p:0,pd:0,s:1,vs:0,ss:0,vss:0};
+  N.k=nums.filter(M=>M.sec===N.sec).length;
+  b.innerHTML=`<span class="sr">${txt}</span><span aria-hidden="true" class="v">${m?m[1]:txt}</span>`+(N.suf?`<span aria-hidden="true" class="suf">${N.suf}</span>`:'');
+  N.v=$('.v',b); N.sufEl=$('.suf',b);
+  b.style.minWidth=b.offsetWidth+'px';   // the box doesn't jump as the digits change
+  nums.push(N);
+});
+const NSCR='0123456789ABCDEFGHJKLMNPRSTUVWXYZ#%&';
+const numFmt=(N,v)=>N.comma?Math.round(v).toLocaleString('en-US'):String(Math.round(v));
+const numStart=new Map();
+function stepNums(now){
+  if(RM) return;
+  const H=innerHeight;
+  for(const sec of new Set(nums.map(N=>N.sec))){
+    const row=$('.nums',sec).getBoundingClientRect(), r=sec.getBoundingClientRect();
+    if(!numStart.has(sec) && sec.classList.contains('in') && row.top<H*.85 && row.bottom>0) numStart.set(sec,now+NUM_DELAY);
+    else if(numStart.has(sec) && (r.bottom<0 || r.top>H)) numStart.delete(sec);
+  }
+  for(const N of nums){
+    const t0=numStart.get(N.sec);
+    N.p=t0===undefined?0:cl((now-t0-N.k*NUM_GAP)/NUM_DUR);
+    let target=1;
+    if(Math.abs(N.p-N.pd)>.0005){
+      const prev=N.pd; N.pd=N.p<N.pd?N.p:lerp(N.pd,N.p,.14); if(Math.abs(N.p-N.pd)<.002) N.pd=N.p;
+      const e=1-Math.pow(1-N.pd,2);
+      const t=N.num!==null?numFmt(N,N.num*e)
+        :N.pd===0?N.txt:[...N.txt].map((c,i)=>i<Math.floor(N.pd*N.txt.length)||c==='/'?c:NSCR[(Math.random()*NSCR.length)|0]).join('');
+      if(N.v.textContent!==t) N.v.textContent=t;
+      if(N.p>N.pd||prev<N.pd) target=1+Math.min(.08,Math.abs(N.pd-prev)*6);   // stretches tall while it climbs
+      if(prev<1&&N.pd>=1){ N.vs-=.2; if(N.sufEl) N.vss+=.25; }                  // lands with a splat, the + pops
+    }
+    if(N.sufEl){ const want=N.pd>=1?1:0; N.vss+=(want-N.ss)*.2; N.vss*=.72; N.ss+=N.vss;
+      N.sufEl.style.transform=`scale(${Math.max(0,N.ss).toFixed(3)})`; N.sufEl.style.opacity=cl(N.ss*1.5); }
+    N.vs+=(target-N.s)*.2; N.vs*=.76; N.s+=N.vs;
+    if(Math.abs(N.s-1)<.001&&Math.abs(N.vs)<.001){ if(N.b.style.transform){ N.s=1; N.vs=0; N.b.style.transform=''; } }
+    else N.b.style.transform=`scale(${(2-N.s).toFixed(3)},${N.s.toFixed(3)})`;
+  }
+}
+if(!RM) nums.forEach(N=>{ N.v.textContent=N.num!==null?'0':N.txt; if(N.sufEl){ N.sufEl.style.transform='scale(0)'; N.sufEl.style.opacity=0; } });
 /* smooth scroll + loop */
 let lenis=null;
 if(window.Lenis&&!RM){ lenis=new Lenis({lerp:.09}); $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{ const t=$(a.getAttribute('href')); if(t){e.preventDefault();lenis.scrollTo(t,{offset:-40});} })); }
@@ -1368,6 +1419,7 @@ function frame(now){
   if(lenis) lenis.raf(now);
   px=lerp(px,tx,.06); py=lerp(py,ty,.06);
   frameF(innerHeight);
+  stepNums(now);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
