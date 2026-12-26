@@ -1673,8 +1673,9 @@ requestAnimationFrame(frame);
         to={transform:`translate(${tx-w/2}px,${ty-hh/2}px) rotate(${ang}deg)`,width:w+'px',height:hh+'px',borderRadius:14*sc+'px',opacity:1};
       } else to={transform:`translate(${cx-31}px,${cy-31}px) rotate(${r0}deg) scale(.2)`,width:'62px',height:'62px',borderRadius:'18px',opacity:0};
       const delay=k*60;
-      g.animate([from,to],{duration:T,delay,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});
-      g.firstElementChild&&g.firstElementChild.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.6)'}],{duration:T*.45,delay,easing:'ease-in',fill:'forwards'});
+      // fill 'both': during its start delay the copy already sits on its tile (without it, it shows at the top-left corner)
+      g.animate([from,to],{duration:T,delay,easing:'cubic-bezier(.65,0,.25,1)',fill:'both'});
+      g.firstElementChild&&g.firstElementChild.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.6)'}],{duration:T*.45,delay,easing:'ease-in',fill:'both'});
       // the real fragment takes over as the tile lands
       setTimeout(()=>{ if(f){ f.hold=false; f.fadeT=performance.now(); } g.animate([{opacity:1},{opacity:0}],{duration:380,fill:'forwards'}); },delay+T*.82);
       out.push(g);
@@ -1684,6 +1685,31 @@ requestAnimationFrame(frame);
     setTimeout(()=>{ ld.remove(); out.forEach(g=>g.remove()); },T+900);
   };
   Promise.all([loaded,fonts,wait(MIN)]).then(finish); wait(MAX).then(finish);
+})();
+
+/* ---------- tab icon: the R tile takes the colour of the section you're in; the new colour rises from the bottom like a liquid ---------- */
+(()=>{
+  const link=document.querySelector('link[rel=icon]'); if(!link) return;
+  const hex=c=>{ c=c.trim().replace('#',''); return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)); };
+  const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+  const css=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join('');
+  const grad=(id,c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${css(mix(c,[255,255,255],.2))}"/><stop offset="1" stop-color="${css(mix(c,[0,0,0],.12))}"/></linearGradient>`;
+  // old colour fills the tile, the new colour fills it up to level y (32 = empty, 0 = full) with a wavy top edge
+  const icon=(old,neu,y,ph)=>{
+    const w=y>0&&y<32?2.2:0, a=Math.sin(ph)*w, b=-a;
+    return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs>${grad('a',old)}${grad('b',neu)}<clipPath id="t"><rect width="32" height="32" rx="8"/></clipPath></defs><g clip-path="url(#t)"><rect width="32" height="32" fill="url(#a)"/><path d="M0 ${y.toFixed(1)} C8 ${(y+a).toFixed(1)} 8 ${(y+a).toFixed(1)} 16 ${y.toFixed(1)} S24 ${(y+b).toFixed(1)} 32 ${y.toFixed(1)} V32 H0Z" fill="url(#b)"/></g><path d="M11 24V8h6.2a4.9 4.9 0 0 1 0 9.8H11M16.5 17.8l5.5 6.2" fill="none" stroke="#0B0C0F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+  };
+  const HERO=hex('#8E8CFF'), RISE=900, STEP=45; // how long the colour takes to rise, and how often the icon is redrawn
+  let from=HERO, to=HERO, t0=0, last=0, raf=0, k=1;
+  const target=()=>{ // the section under the middle of the screen; sections without their own colour keep the last one
+    const y=innerHeight/2; for(const s of document.querySelectorAll('section')){ const r=s.getBoundingClientRect(); if(r.top<=y&&r.bottom>y){ const c=s.style.getPropertyValue('--c'); return c?hex(c):null; } } return null; };
+  const tick=now=>{
+    k=Math.min(1,(now-t0)/RISE); const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    if(now-last>=STEP||k===1){ link.href=icon(from,to,32*(1-e),now/90); last=now; }
+    raf=k<1?requestAnimationFrame(tick):0;
+  };
+  const check=()=>{ const c=target(); if(!c||css(c)===css(to)) return; from=k<.5?from:to; to=c; t0=performance.now(); last=0; k=0; if(!raf) raf=requestAnimationFrame(tick); };
+  addEventListener('scroll',check,{passive:true}); addEventListener('resize',check); check();
 })();
 </script>
 </body>
